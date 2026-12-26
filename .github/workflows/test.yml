@@ -29,15 +29,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run package -- --arch arm64
+      - run: npm run package
       - name: Install it with the script people use, and see that it keeps running
         run: |
           cd dist && ditto -x -k EdgeMeter-*-arm64.zip unpacked
           bash unpacked/EdgeMeter/install.command
           sleep 15
           pgrep -x EdgeMeter
-          screencapture -x "$RUNNER_TEMP/screen.png" || true
           pkill -x EdgeMeter
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: screen, path: '${{ runner.temp }}/screen.png', if-no-files-found: ignore }

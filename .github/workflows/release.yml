@@ -1,0 +1,33 @@
+name: Release
+# Started by hand: Actions > Release > Run workflow. Builds both Mac versions and publishes them under the version in package.json.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - name: Install and start it
+        run: |
+          mkdir dist/try && ditto -x -k dist/EdgeMeter-*-arm64.zip dist/try
+          bash dist/try/EdgeMeter/install.command
+          sleep 15
+          pgrep -x EdgeMeter
+          pkill -x EdgeMeter
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          case "$version" in *-*) beta=--prerelease ;; *) beta=--latest ;; esac
+          { cat .github/release-notes.md; echo; echo '```'; (cd dist && shasum -a 256 EdgeMeter-*.zip); echo '```'; } > notes.md
+          gh release create "v$version" dist/EdgeMeter-*.zip --target "$GITHUB_SHA" --title "EdgeMeter $version" --notes-file notes.md $beta

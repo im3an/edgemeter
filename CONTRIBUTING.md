@@ -26,5 +26,5 @@ One topic per pull request, with a test if behaviour changes.
 ## Making a release
 
 1. Set the version in `package.json` and `package-lock.json`, and describe it in `CHANGELOG.md`.
-2. `npm test`, then `npm run package`.
-3. Create a release named `v<version>` with both zips. The website takes its download links from the version in `package.json`.
+2. On GitHub, open **Actions > Release** and press **Run workflow**. It tests, builds both Mac versions, starts one of them and publishes them. A version with `-beta` becomes a pre-release.
+3. The website takes its download links from the version in `package.json` and updates itself with the next push.
