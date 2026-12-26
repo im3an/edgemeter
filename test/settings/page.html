@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>EdgeMeter settings test page</title>
+<link rel="stylesheet" href="/src/renderer/panels/settings.css">
+<style>
+  body { margin: 0; height: 100vh; background: linear-gradient(120deg, #06131a, #1f4f4a 45%, #04090c); }
+  #hull { position: absolute; right: 0; top: 24px; width: 340px; background: #000; border-radius: 28px 0 0 28px; overflow: hidden; max-height: 712px; }
+  #hull.notch { right: 70px; top: 0; border-radius: 0 0 28px 28px; } /* ?notch=1: centred under the notch */
+  #root { height: 100%; }
+</style>
+<div id="hull"><div id="root"></div></div>
+<script type="module" src="/test/settings/page.js"></script>

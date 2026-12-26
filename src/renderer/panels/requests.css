@@ -1,0 +1,241 @@
+/* The request panel. The sidebar draws the black silhouette behind it and sets the height; everything here stands on its own.
+   Only transform and opacity move. */
+.request {
+  --text: #fff;
+  --soft: #c9c9ce;
+  --dim: #a1a1a6;
+  --track: #141416;
+  --line: #222225;
+  --yes: var(--allow, #57e39b);
+  --yes-dim: var(--allow-dim, #0f271a);
+  --no: var(--deny, #ff7b80);
+  --no-dim: var(--deny-dim, #2b1516);
+  --mark: var(--accent, #8ab4ff);
+  --mark-dim: var(--accent-dim, #1c2433);
+  --warn: #ffc46b;
+  --pad: 20px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "DejaVu Sans Mono", monospace;
+
+  box-sizing: border-box;
+  position: relative;
+  width: 340px;
+  height: var(--rq-height, auto);
+  max-height: 100%;
+  overflow: hidden;
+  color: var(--text);
+  color-scheme: dark;
+  font: 400 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  letter-spacing: -.005em;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  button { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: default; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  h2, p, ul, dl, dd { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+  .st-svg { display: block; flex: none; }
+  .rq-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .rq-dialog { height: 100%; display: flex; flex-direction: column; }
+  .rq-view { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .rq-page {
+    position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+    &.probe { visibility: hidden; }
+    &.leaving { pointer-events: none; }
+  }
+  .rq-in { width: 340px; padding: 18px var(--pad) 6px; display: flow-root; transition: opacity .25s; }
+  &:has([data-phase=gone]) .rq-page:not(.leaving) .rq-in { opacity: .45; }
+
+  /* who */
+  .rq-place { position: absolute; z-index: 2; top: 18px; right: var(--pad); font-size: 12px; line-height: 20px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .rq-who { display: flex; align-items: center; height: 20px; padding-right: 48px; font-size: 13px; white-space: nowrap; }
+  .rq-icon { flex: none; display: grid; place-items: center; width: 17px; height: 17px; margin-right: 8px; color: var(--color); svg { width: 17px; height: 17px; } }
+  .rq-tool { flex: none; }
+  .rq-project { min-width: 0; margin-left: 7px; overflow: hidden; text-overflow: ellipsis; color: var(--name); }
+  .rq-session { flex: none; margin-left: 6px; color: var(--dim); font: 11.5px/20px var(--mono); &:empty { display: none; } }
+
+  /* what */
+  .rq-title { margin-top: 10px; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -.018em; overflow-wrap: anywhere; text-wrap: balance; &:focus-visible { outline: none; } }
+  .rq-facts { margin-top: 8px; li { position: relative; padding-left: 17px; font-size: 13px; line-height: 19px; font-weight: 500; overflow-wrap: anywhere; color: var(--warn); + li { margin-top: 3px; } } li::before { content: ""; position: absolute; left: 1px; top: 6.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); } }
+
+  .rq-whole { display: inline-block; max-width: 100%; vertical-align: top; }
+  .rq-path { margin-top: 12px; font: 12px/18px var(--mono); overflow-wrap: anywhere; user-select: text; + .rq-block { margin-top: 8px; } }
+  .rq-quiet { color: var(--dim); }
+  .rq-key { color: var(--text); font-weight: 600; }
+  .rq-host { margin-top: 12px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--mark); overflow-wrap: anywhere; user-select: text; + .rq-block { margin-top: 8px; } }
+
+  /* the real content */
+  .rq-block { margin-top: 12px; }
+  .rq-box {
+    max-height: 169px; overflow: hidden auto; overscroll-behavior: contain; border-radius: 12px; background: var(--track);
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
+    &::-webkit-scrollbar-thumb { background: #55555b; border-radius: 3px; border: solid transparent; border-width: 0 2px 0 0; background-clip: padding-box; }
+    &:focus-visible { outline-offset: -2px; }
+  }
+  .rq-code { font: 12px/18px var(--mono); letter-spacing: 0; tab-size: 2; user-select: text; cursor: text; }
+  /* A fixed width, so that the scrollbar never wraps lines anew. */
+  .rq-code .rq-box-in { width: 292px; padding: 10px 0 11px 12px; }
+  .rq-line { display: flex; }
+  .rq-text { flex: 1; min-width: 0; min-height: 18px; white-space: break-spaces; overflow-wrap: anywhere; direction: ltr; bdi { unicode-bidi: isolate; } }
+  .rq-code .json .rq-text { padding-left: calc((var(--indent, 0) + 2) * 1ch); text-indent: calc((var(--indent, 0) + 2) * -1ch); }
+  /* A wrapped line has no number: only a real new line, which is a new command, gets one. */
+  .rq-no { flex: none; width: calc(var(--digits) * 1ch); margin-right: 1.2ch; text-align: right; color: #8c8c92; user-select: none; }
+  .rq-mark {
+    display: inline-block; vertical-align: 1px; margin: 0 1px; padding: 0 4px; border-radius: 4px; box-shadow: inset 0 0 0 1px #b08a52; background: #2c2c30; color: #fff;
+    font: 500 9.5px/14px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; letter-spacing: .02em; white-space: nowrap; user-select: none;
+  }
+  .rq-alike { text-decoration: underline wavy 1px var(--warn); text-underline-offset: 3px; }
+  .rq-faint { color: #85858b; user-select: none; }
+  .rq-c-command { --ink-of: var(--code-command, #7ee7c1); color: var(--ink-of); }
+  .rq-c-flag { --ink-of: var(--code-flag, #8ab4ff); color: var(--ink-of); }
+  .rq-c-string { --ink-of: var(--code-string, #ffd08a); color: var(--ink-of); }
+  .rq-c-number { --ink-of: var(--code-number, #f5a97f); color: var(--ink-of); }
+  .rq-c-keyword { --ink-of: var(--code-keyword, #c3a6ff); color: var(--ink-of); }
+  .rq-c-path { --ink-of: var(--code-path, #dfe3ea); color: var(--ink-of); }
+  .rq-c-variable { --ink-of: var(--code-variable, #ff9aa2); color: var(--ink-of); }
+  .rq-c-operator { --ink-of: var(--code-operator, #a7adb8); color: var(--ink-of); }
+  .rq-c-comment { --ink-of: var(--code-comment, #8f95a1); color: var(--ink-of); }
+  .rq-c-add { color: var(--yes); font-weight: 700; }
+  .rq-c-del { color: var(--no); font-weight: 700; }
+
+  .rq-box-foot { display: flex; align-items: center; justify-content: space-between; height: 26px; padding: 2px 2px 0; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .rq-down, .rq-cue span { display: flex; align-items: center; gap: 3px; .st-svg { width: 13px; height: 13px; rotate: 90deg; } }
+  .rq-down { position: relative; height: 24px; border-radius: 6px; transition: opacity .2s; &::after { content: ""; position: absolute; inset: -10px; } &:hover { color: var(--text); } &.end { opacity: 0; pointer-events: none; } }
+
+  /* before and after: a block each with its bar, and a sign in front, so that it works without colour too */
+  .rq-diff .rq-box-in { padding: 3px 0; width: 300px; }
+  .rq-diff .rq-line { margin: 0 5px; padding: 0 5px 0 13px; }
+  .rq-sign { flex: none; width: 2ch; user-select: none; font-weight: 700; }
+  .rq-line.same { color: var(--soft); }
+  .rq-line:is(.del, .add, .minus, .plus) {
+    position: relative; background: var(--tint);
+    &::before { content: ""; position: absolute; left: 5px; top: 0; bottom: 0; width: 3px; background: var(--bar); }
+    .rq-sign { color: var(--bar); }
+    .rq-changed { background: color-mix(in srgb, var(--bar) 20%, transparent); border-radius: 4px; padding: 1px 2px; margin: 0 -2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .rq-changed [class^="rq-c-"] { color: color-mix(in srgb, var(--ink-of) 50%, #fff); } /* lighter on the lighter ground: 4.5:1 */
+  }
+  .rq-line:is(.del, .minus) { --tint: var(--no-dim); --bar: var(--no); }
+  .rq-line:is(.add, .plus) { --tint: var(--yes-dim); --bar: var(--yes); }
+  /* the first and the last line of a block */
+  .rq-line:is(.del:not(.del + *), .add:not(.add + *), .minus:not(.minus + *), .plus:not(.plus + *)) { margin-top: 3px; padding-top: 4px; border-top-left-radius: 8px; border-top-right-radius: 8px; &::before { top: 6px; border-top-left-radius: 2px; border-top-right-radius: 2px; } }
+  .rq-line:is(.del:not(:has(+ .del)), .add:not(:has(+ .add)), .minus:not(:has(+ .minus)), .plus:not(:has(+ .plus))) { margin-bottom: 3px; padding-bottom: 4px; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; &::before { bottom: 6px; border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; } }
+  .rq-line:is(.del, .add, .minus, .plus) + :is(.del, .add, .minus, .plus) { margin-top: 0; }
+  /* in a patch the lines have numbers: the bar stands in front of them, and the text keeps its place */
+  .rq-line:is(.minus, .plus) { margin-left: -8px; padding-left: 8px; &::before { left: 3px; width: 2px; } }
+  .rq-line:is(.plus, .minus) .rq-no { color: var(--dim); }
+  .rq-fold { font: 12px/20px -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; margin-left: 2.1ch; color: var(--soft); text-decoration: underline; text-decoration-color: #66666c; text-underline-offset: 3px; &:hover { color: var(--text); } }
+
+  /* the tool's words, and where */
+  .rq-label { margin-top: 13px; font-size: 12px; line-height: 16px; color: var(--dim); + .rq-block { margin-top: 5px; } }
+  .rq-says .rq-block { margin-top: 1px; }
+  .rq-words { max-height: 62px; border-radius: 0; background: none; font-size: 13px; line-height: 18px; color: var(--soft); user-select: text; p { overflow-wrap: anywhere; min-height: 9px; } .rq-box-in { width: 290px; } }
+  .rq-prose { .rq-block { margin-top: 10px; } .rq-words { max-height: 188px; } }
+  .rq-metas { margin-top: 12px; > div { display: flex; gap: 8px; + div { margin-top: 3px; } } dt { flex: none; font-size: 12px; line-height: 18px; color: var(--dim); } dd { min-width: 0; font: 12px/18px var(--mono); color: var(--soft); overflow-wrap: anywhere; user-select: text; } }
+  .rq-meta { margin-top: 12px; color: var(--soft); }
+
+  .rq-cue { position: absolute; z-index: 1; inset: auto 0 0; height: 48px; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(transparent, #000 60%); font-size: 12px; color: var(--soft); span { height: 24px; } }
+
+  /* answering */
+  .rq-foot { flex: none; position: relative; padding: 10px var(--pad) 8px; background: #000; }
+  .rq-why { position: relative; margin-bottom: 10px; padding-left: 17px; font-size: 13px; line-height: 19px; font-weight: 500; color: var(--warn); overflow-wrap: anywhere; &::before { content: ""; position: absolute; left: 1px; top: 6.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); } }
+  .rq-time { height: 24px; font-size: 12px; line-height: 16px; text-align: center; color: var(--dim); font-variant-numeric: tabular-nums; &.soon { color: var(--warn); } }
+  /* the time that is left, running out */
+  .rq-run { position: relative; height: 2px; margin: -5px 0 9px; border-radius: 1px; overflow: hidden; background: #1c1c1f; > i { position: absolute; inset: 0; border-radius: inherit; background: #77777d; transform-origin: 0 50%; transition: transform 1s linear; } &.soon > i { background: var(--warn); } }
+  .rq-slot { display: grid; > * { grid-area: 1 / 1; } }
+  .rq-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  /* Both answers in their colour and with the same weight: size, tint, ring, motion. Icon and word say it without the colour. */
+  .rq-pill {
+    --c: var(--mark); --tint: var(--mark-dim);
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; border-radius: 22px; background: #121213; color: #a1a1a6; font-size: 14px; font-weight: 550;
+    transition: color .16s, opacity .25s, transform .3s var(--ease);
+    > * { position: relative; }
+    > .st-svg { width: 16px; height: 16px; margin-left: -5px; color: var(--c); opacity: .6; transition: color .16s, opacity .2s; }
+    &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 46%, #000); opacity: .45; transition: opacity .2s; pointer-events: none; }
+    &:focus-visible { outline-offset: 3px; }
+  }
+  .rq-pill[data-answer=deny] { --c: var(--no); --tint: var(--no-dim); }
+  .rq-pill[data-answer=allow] { --c: var(--yes); --tint: var(--yes-dim); }
+  .rq-pill[data-answer=terminal] { display: none; }
+  /* The tint needs as long to run across as the buttons are deaf. */
+  .rq-fill, .rq-lit { position: absolute !important; inset: 0; }
+  .rq-fill { background: var(--tint); transform: scaleX(0); transform-origin: 0 50%; }
+  .rq-lit { background: var(--c); opacity: 0; transition: opacity .16s; }
+  .rq-foot[data-phase=arming] .rq-fill { transform: none; transition: transform .6s linear; }
+  .rq-foot:not([data-phase=waiting], [data-phase=arming]) .rq-fill { transform: none; }
+  .rq-foot[data-phase=ready] .rq-pill {
+    color: #fff;
+    > .st-svg, &::after { opacity: 1; }
+    &:is(:focus-visible, :active) { color: #000; .rq-lit { opacity: 1; } > .st-svg { color: #000; } &::after { opacity: 0; } }
+    @media (hover: hover) { &:hover { color: #000; .rq-lit { opacity: 1; } > .st-svg { color: #000; } &::after { opacity: 0; } } }
+    &:active { transform: scale(.965); transition-duration: .16s, .25s, .1s; }
+  }
+  .rq-foot[data-phase=sending] .rq-pill { opacity: .35; &.chosen { opacity: 1; color: #000; .rq-lit { opacity: 1; } > .st-svg { color: #000; opacity: 1; } &::after { opacity: 0; } } }
+
+  /* the chosen button, grown to the whole width */
+  .rq-result {
+    --c: var(--yes); --go: 158px; --half: 79px; --from: 100%;
+    position: relative; height: 44px; color: #000;
+    > i { position: absolute; top: 0; height: 44px; background: var(--c); }
+    &[data-result=deny] { --c: var(--no); --go: -158px; --half: -79px; --from: 0%; }
+  }
+  .rq-left, .rq-right { width: 142px; border-radius: 22px; }
+  .rq-left { left: 0; }
+  .rq-right { right: 0; }
+  .rq-bar { left: 71px; right: 71px; transform-origin: var(--from) 50%; animation: rq-grow .42s var(--ease) backwards; }
+  .rq-result[data-result=allow] .rq-left, .rq-result[data-result=deny] .rq-right { animation: rq-go .42s var(--ease) backwards; }
+  .rq-result-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 600; --go: var(--half); animation: rq-go .42s var(--ease) backwards; }
+  /* A check or a cross that draws itself: two bars, one after the other. On whole pixels, or they part where they meet. */
+  .rq-drawn { position: relative; width: 18px; height: 18px; margin-left: -5px; > i { position: absolute; height: 2px; border-radius: 1px; background: #000; transform-origin: 1px 50%; rotate: var(--turn); animation: rq-grow .16s .14s ease-out backwards; + i { animation: rq-grow .24s .28s var(--ease) backwards; } } }
+  .rq-result[data-result=allow] .rq-drawn { > i { left: 3px; top: 9px; width: 6.24px; --turn: 45deg; + i { left: 6px; top: 12px; width: 13.3px; --turn: -48.6deg; } } }
+  .rq-result[data-result=deny] .rq-drawn { > i { left: 4px; top: 4px; width: 14.7px; --turn: 45deg; + i { left: 13px; top: 4px; --turn: 135deg; } } }
+
+  .rq-status { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; visibility: hidden; transform: translateY(5px); transition: opacity .22s, transform .35s var(--ease), visibility 0s .22s; &:focus-visible { outline: none; } }
+  .rq-status-title { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .rq-status-text { font-size: 13px; line-height: 18px; color: var(--soft); &:empty { display: none; } }
+  .rq-foot:is([data-phase=done], [data-phase=sent], [data-phase=failed], [data-phase=gone]) {
+    .rq-buttons { pointer-events: none; }
+    .rq-pill { opacity: 0; }
+    .rq-pill.chosen { transition: none; }
+    .rq-status { opacity: 1; visibility: visible; transform: none; transition: opacity .22s, transform .35s var(--ease); }
+    &:has(.rq-result:not([hidden])) .rq-status { opacity: 0; }
+    .rq-offer, .rq-explained { visibility: hidden; }
+    .rq-time, .rq-run { visibility: hidden; }
+  }
+
+  /* Below the answers: what always stands there, and the third choice in two steps. Both steps lie on each other and take up the same room. */
+  .rq-under { display: grid; justify-items: center; align-items: end; margin-top: 4px; > * { grid-area: 1 / 1; } }
+  .rq-offer { width: 100%; align-self: start; display: grid; justify-items: center; transition: opacity .2s, visibility 0s; }
+  .rq-rule { min-height: 44px; max-width: 100%; display: grid; align-items: center; padding: 6px 12px; border-radius: 12px; font-size: 13px; line-height: 18px; color: var(--dim); text-align: center; text-wrap: balance; transition: color .2s; code { font: 12px/18px var(--mono); overflow-wrap: anywhere; } b { font-weight: inherit; overflow-wrap: anywhere; } &:not([aria-disabled=true]) { color: var(--soft); } &:focus-visible { outline-offset: -3px; } @media (hover: hover) { &:not([aria-disabled=true]):hover { color: var(--text); } } + .rq-terminal { margin-top: -8px; } }
+  .rq-rule-failed { text-wrap: balance; padding: 6px 8px; font-size: 13px; line-height: 18px; text-align: center; color: var(--warn); overflow-wrap: anywhere; }
+  .rq-explained { width: 100%; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; visibility: hidden; transform: translateY(5px); }
+  .rq-meaning { padding: 7px 0 1px; font-size: 12px; line-height: 17px; text-wrap: pretty; color: var(--soft); text-align: center; &:focus-visible { outline: none; } code, span { font: 11.5px/17px var(--mono); color: var(--text); overflow-wrap: anywhere; } b { font-weight: 500; color: var(--text); overflow-wrap: anywhere; } }
+  .rq-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rq-small {
+    --c: #55555b; height: 44px; display: grid; place-items: center; font-size: 13px; color: var(--soft); border-radius: 16px;
+    span { position: relative; overflow: hidden; min-width: 104px; padding: 7px 14px; border-radius: 16px; line-height: 18px; text-align: center; box-shadow: inset 0 0 0 1px #38383d; }
+    &:not([aria-disabled=true]) { color: var(--text); span { background: #1f1f22; } @media (hover: hover) { &:hover span { background: #303034; } } &:active span { transform: scale(.965); } }
+    &:focus-visible { outline: none; span { outline: 2px solid var(--mark); outline-offset: 2px; } }
+  }
+  .rq-foot[data-step~=explain] { .rq-offer { opacity: 0; visibility: hidden; } .rq-explained { opacity: 1; visibility: visible; transform: none; transition: opacity .22s, transform .35s var(--ease); } }
+  .rq-foot[data-phase=sending] .rq-small:not(.chosen) { opacity: .4; }
+  .rq-terminal { height: 44px; display: grid; align-items: center; padding: 0 14px; border-radius: 12px; font-size: 13px; color: var(--soft); transition: color .2s; &[aria-disabled=true] { color: #8c8c92; } &:focus-visible { outline-offset: -5px; } @media (hover: hover) { &:not([aria-disabled=true]):hover { color: var(--text); } } }
+  .rq-dismiss { visibility: hidden; span { min-width: 76px; padding: 6px 0; border-radius: 16px; background: #303034; color: #fff; font-weight: 500; text-align: center; } }
+  .rq-foot:is([data-phase=failed], [data-phase=sent]) .rq-dismiss { visibility: visible; }
+
+  /* only a reminder: one button, nothing to decide */
+  .rq-foot.alert { padding-bottom: 20px; .rq-under { display: none; } .rq-buttons { grid-template-columns: 1fr; } .rq-pill { display: none; } .rq-pill[data-answer=terminal] { display: flex; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+    .rq-foot[data-phase=arming] .rq-fill { transform: scaleX(0); }
+  }
+}
+
+@keyframes rq-go { from { transform: translateX(var(--go)); } }
+@keyframes rq-grow { from { transform: scaleX(0); } }

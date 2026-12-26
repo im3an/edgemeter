@@ -1,0 +1,50 @@
+/* The welcome panel. Type, controls and pills come from settings.css, which must be loaded too. */
+.welcome {
+  .wl-content { width: 340px; padding: 20px var(--pad) 2px; display: flow-root; }
+  .wl-title { margin: 0; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -.018em; &:focus-visible { outline: none; } }
+  .wl-lede { margin-top: 5px; font-size: 13px; line-height: 19px; color: var(--dim); text-wrap: pretty; }
+  .wl-tools { margin-top: 16px; }
+
+  /* one tool */
+  .wl-tool { padding: 10px 0 12px; border-top: 1px solid var(--line); }
+  .wl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wl-row > .st-seg { flex: none; width: 168px; .st-thumb { transition: transform .38s var(--ease), opacity .2s; } &.open .st-thumb { opacity: 0; transition: none; } }
+  .wl-name { min-width: 0; display: flex; align-items: center; gap: 9px; font-size: 13.5px; > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+  .wl-usage { margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .wl-detail { margin-top: 8px; }
+
+  .wl-amount {
+    display: grid; grid-template-columns: 1fr 108px; align-items: center;
+    label { font-size: 13px; line-height: 17px; color: var(--soft); }
+    .wl-sub { font-size: 12px; line-height: 15px; color: var(--dim); font-variant-numeric: tabular-nums; }
+    .st-box { height: 32px; }
+    > .st-hint { grid-column: 1 / -1; margin-top: 5px; }
+  }
+  .wl-flat > * + * { margin-top: 9px; }
+  .wl-limits {
+    .st-small { height: 30px; padding: 0 14px; border-radius: 15px; background: var(--selected); &:hover { background: #45454a; } &[aria-disabled=true] { background: #232326; } }
+    .st-hint { margin-top: 7px; }
+  }
+  .wl-state { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 17px; color: var(--soft); font-variant-numeric: tabular-nums; .st-svg { width: 15px; height: 15px; margin-top: 1px; color: #4ff0b7; } }
+
+  .wl-foot { padding-top: 11px; border-top: 1px solid var(--line); }
+  .wl-foot > p { font-size: 12px; line-height: 17px; color: var(--dim); text-wrap: pretty; + p { margin-top: 5px; } }
+
+  .wl-none { margin-top: 14px; > p { font-size: 13px; line-height: 19px; color: var(--soft); text-wrap: pretty; + p { margin-top: 10px; } } > .st-small { margin: 14px 0 8px; } }
+
+  /* while the figures are being read */
+  .wl-skeleton {
+    i { display: block; border-radius: 6px; background: #1f1f22; animation: wl-breathe 1.1s infinite alternate ease-in-out; }
+    .wl-tool:nth-child(2) i { animation-delay: .18s; }
+    .wl-row { height: 32px; }
+    i:nth-child(1) { width: 104px; height: 13px; }
+    .wl-row i:nth-child(2) { width: 168px; height: 32px; border-radius: 10px; }
+    .wl-line { width: 196px !important; height: 10px !important; margin: 10px 0 3px; }
+  }
+
+  .wl-buttons { display: grid; grid-template-columns: 96px 1fr; gap: 8px; }
+  .wl-later { height: 40px; border-radius: 20px; text-align: center; font-size: 13.5px; color: var(--soft); transition: color .2s, background .2s; &:hover { color: var(--text); background: #161618; } }
+  .st-pill[aria-disabled=true] { background: #1c1c1f; color: #98989e; &:active { scale: none; } }
+}
+
+@keyframes wl-breathe { from { opacity: 1; } to { opacity: .45; } }

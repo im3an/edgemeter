@@ -1,0 +1,30 @@
+{
+  "name": "edgemeter",
+  "productName": "EdgeMeter",
+  "version": "1.9.0-beta.1",
+  "description": "Your AI budget on the edge of your screen.",
+  "type": "module",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/im3an/edgemeter.git"
+  },
+  "homepage": "https://im3an.github.io/edgemeter/",
+  "bugs": "https://github.com/im3an/edgemeter/issues",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "package": "node scripts/package.mjs",
+    "update-prices": "node scripts/update-prices.mjs",
+    "preview": "node preview/build.mjs",
+    "site": "node site/build.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}

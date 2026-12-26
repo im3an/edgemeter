@@ -1,0 +1,28 @@
+name: Something does not work
+description: Report a problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out API keys, prompts and private paths.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+  - type: input
+    id: version
+    attributes:
+      label: EdgeMeter version
+      placeholder: 1.9.0-beta.1
+    validations: { required: true }
+  - type: input
+    id: mac
+    attributes:
+      label: macOS version and chip
+      placeholder: macOS 15.2, M3
+    validations: { required: true }

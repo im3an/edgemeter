@@ -1,0 +1,6 @@
+html, body { margin: 0; height: 100%; overflow: hidden; }
+#desktop { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(120deg, #b9c7dd, #e9d6c7 60%, #c7dccb); }
+#desktop #stage { position: absolute; top: 0; bottom: 0; }
+#desktop #stage.edge-stage { width: min(480px, 100%); right: 0; left: auto; }
+#desktop #stage.edge-stage[data-edge="left"] { left: 0; right: auto; }
+#desktop #stage.notch-stage { width: min(640px, 100%); left: 50%; margin-left: calc(min(640px, 100%) / -2); }

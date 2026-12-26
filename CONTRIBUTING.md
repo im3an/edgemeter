@@ -1,0 +1,30 @@
+# Contributing
+
+Thank you for helping. Reports from real Macs are worth the most right now.
+
+## Reporting a problem
+
+Open an [issue](https://github.com/im3an/edgemeter/issues/new/choose) with your macOS version, your chip and what you see. Please leave out API keys, prompts and private paths; crop screenshots if needed.
+Security problems: see [SECURITY.md](SECURITY.md).
+
+## Changing the code
+
+```sh
+npm install
+npm start
+npm test
+```
+
+- Browser tests need [Playwright](https://playwright.dev) with Chromium, the tests of the whole app also a display (Xvfb on Linux). Without them they are skipped, and the output says so.
+- `npm run preview` builds the interface as one web page with sample data. It is the quickest way to work on it.
+- [docs/architecture.md](docs/architecture.md) explains the folders and the rules the code keeps. Permission requests and other programs' settings deserve extra care.
+- No new runtime dependencies, please. Plain JavaScript, two spaces, comments that say why.
+- Test data must be made up. Never commit your own logs.
+
+One topic per pull request, with a test if behaviour changes.
+
+## Making a release
+
+1. Set the version in `package.json` and `package-lock.json`, and describe it in `CHANGELOG.md`.
+2. `npm test`, then `npm run package`.
+3. Create a release named `v<version>` with both zips. The website takes its download links from the version in `package.json`.

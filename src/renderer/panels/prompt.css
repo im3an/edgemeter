@@ -1,0 +1,98 @@
+/* The quick prompt. The host draws the black silhouette behind it and sets the height. Only transform and opacity move. */
+.prompt {
+  --text: #fff;
+  --soft: #c9c9ce;
+  --dim: #a1a1a6;
+  --track: #141416;
+  --bad: #ff8f98;
+  --mark: var(--accent, #8ab4ff);
+  --on-mark: var(--on-accent, #000);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --pad: 20px;
+
+  box-sizing: border-box;
+  position: relative;
+  width: 340px;
+  max-height: 100%;
+  overflow: hidden;
+  color: var(--text);
+  color-scheme: dark;
+  font: 400 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+  letter-spacing: -.005em;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; padding: 0; border: 0; background: none; appearance: none; }
+  button { cursor: default; text-align: inherit; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+  .pr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .st-svg { display: block; flex: none; width: 16px; height: 16px; }
+
+  .pr-in { position: relative; width: 340px; }
+  .pr-form { position: relative; padding: 18px 12px 8px var(--pad); }
+
+  /* The mirror has the same text and gives the height: one to six lines, then the field scrolls. Nothing is measured while typing. */
+  .pr-grow { display: grid; margin-right: 8px; max-height: 144px; > * { grid-area: 1 / 1; min-width: 0; font-size: 17px; line-height: 24px; letter-spacing: -.012em; white-space: pre-wrap; overflow-wrap: anywhere; } }
+  .pr-mirror { visibility: hidden; min-height: 24px; max-height: 144px; overflow: hidden; }
+  .pr-text { width: 100%; height: 100%; resize: none; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; caret-color: var(--mark); user-select: text; cursor: text; &:focus-visible { outline: none; } &::placeholder { color: var(--dim); opacity: 1; } }
+
+  .pr-row { display: flex; align-items: center; margin: 6px 0 0 -8px; }
+  .pr-chip {
+    flex: 0 1 auto; min-width: 0; height: 44px; display: flex; align-items: center; border-radius: 12px; color: var(--soft);
+    &.pr-chip-tool { flex: none; }
+    &:focus-visible { outline: none; .pr-chip-in { outline: 2px solid var(--mark); outline-offset: -1px; } }
+    &:is([aria-expanded=true], :active) .pr-chip-in { background: #26262a; color: var(--text); }
+    @media (hover: hover) { &:not(:disabled):hover .pr-chip-in { background: #1c1c1f; color: var(--text); } }
+    &:disabled { color: var(--dim); .st-svg-chevron { visibility: hidden; } }
+  }
+  .pr-chip-in { min-width: 0; height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 8px; border-radius: 14px; transition: background .18s, color .18s; > .st-svg-chevron { width: 11px; height: 11px; rotate: 90deg; opacity: .8; } }
+  .pr-chip-icon { flex: none; width: 16px; display: grid; place-items: center; .glyph { width: 14px; height: 14px; } }
+  .pr-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .pr-start {
+    flex: none; width: 44px; height: 44px; margin-left: auto; display: grid; place-items: center;
+    > span { position: relative; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--mark); color: var(--on-mark); transition: opacity .2s, transform .3s var(--ease); }
+    &[aria-disabled=true] > span { background: #242427; color: #8c8c92; }
+    &:not([aria-disabled=true]):active > span { transform: scale(.92); }
+    &:focus-visible { outline: none; > span { outline: 2px solid var(--mark); outline-offset: 2px; } }
+  }
+  &[data-phase=starting] {
+    .pr-text { color: var(--soft); }
+    .pr-start > span { background: none; .st-svg { visibility: hidden; } &::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px solid #3a3a3e; border-top-color: var(--mark); animation: pr-turn .8s linear infinite; } }
+  }
+
+  .pr-status { padding: 2px 8px 10px 0; font-size: 12.5px; line-height: 17px; color: var(--dim); overflow-wrap: anywhere; text-wrap: pretty; user-select: text; &.error { color: var(--bad); } }
+
+  /* started: what happened stands in the place of the text. No ground of its own: the shape behind belongs to the host. */
+  &[data-phase=started] :is(.pr-grow, .pr-row, .pr-status) { visibility: hidden; }
+  .pr-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 0 var(--pad); font-size: 14px; font-weight: 500; line-height: 19px; animation: pr-in .32s var(--ease); > .st-svg { width: 19px; height: 19px; color: var(--allow, #57e39b); } > span { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; } }
+
+  /* the lists */
+  .pr-picker { padding: 0 12px 12px; animation: pr-in .24s var(--ease); }
+  .pr-filter { display: block; width: 100%; height: 34px; padding: 0 10px; margin-bottom: 4px; border-radius: 10px; background: var(--track); font-size: 13px; caret-color: var(--mark); user-select: text; cursor: text; &::placeholder { color: var(--dim); opacity: 1; } &:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #3a3a3e; } }
+  .pr-options { max-height: 198px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 10px; &:focus-visible { outline: none; } }
+  .pr-option {
+    min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 10px; color: var(--soft);
+    &.at { background: #242427; color: var(--text); }
+    &[aria-disabled=true] { color: var(--dim); .pr-option-icon { opacity: .5; } }
+    > .st-svg-check { width: 15px; height: 15px; color: var(--mark); }
+    @media (pointer: coarse) { min-height: 44px; }
+  }
+  .pr-option-icon { color: var(--color); .glyph { display: block; width: 15px; height: 15px; } }
+  .pr-option-name { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pr-option-hint { min-width: 0; flex: 1 1 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--dim); }
+  .pr-show { display: block; max-width: 100%; margin: 6px 0 0; padding: 4px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 8px; font-size: 12.5px; color: var(--soft); &:hover { color: var(--text); } &[hidden] { display: none; } @media (pointer: coarse) { min-height: 44px; } }
+  .pr-none { padding: 9px 10px; color: var(--dim); overflow-wrap: anywhere; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+    &[data-phase=starting] .pr-start > span::before { border-color: var(--mark); opacity: .7; }
+  }
+}
+
+@keyframes pr-turn { to { transform: rotate(1turn); } }
+@keyframes pr-in { from { opacity: 0; transform: translateY(-5px); } }

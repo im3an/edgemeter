@@ -1,0 +1,3 @@
+html body { background: transparent; }
+#stage.stage { inset: 0; width: 100%; height: 100%; left: 0; transform: none; }
+.stage .glyph { position: relative; }

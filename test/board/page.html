@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EdgeMeter board test page</title>
+<link rel="stylesheet" href="/src/renderer/panels/settings.css">
+<link rel="stylesheet" href="/src/renderer/panels/project.css">
+<link rel="stylesheet" href="/src/renderer/panels/board.css">
+<style>
+  body { margin: 0; height: 100vh; background: linear-gradient(120deg, #06131a, #1f4f4a 45%, #04090c); }
+  #hull { position: absolute; right: 0; top: 0; width: 340px; background: #000; border-radius: 28px 0 0 28px; overflow: hidden; }
+  #root.board { width: 100%; height: 100%; }
+</style>
+<div id="hull"><div id="root"></div></div>
+<script type="module" src="/test/board/page.js"></script>

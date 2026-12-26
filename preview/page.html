@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeMeter live preview</title>
+<meta name="claude:search" content="Interactive preview of EdgeMeter, a Mac sidebar that shows AI token spending as rings on the edge of the screen. Hover, tap or use the buttons to play every state: dot, alert, rail, card, pinned, settings, costs. Slow motion, situations such as over budget or no network, left or right edge. Dark teal desktop with a black liquid shape. Also: usage meter, token cost widget, animation demo.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#050d12;color:#f2f6f5;font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+.p-desk{position:relative;height:100%;display:grid;grid-template:34px minmax(0,1fr)/minmax(280px,460px) minmax(0,1fr);isolation:isolate}
+.p-wall{object-fit:cover;object-position:100% 50%;will-change:transform;position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.p-bar{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 16px;background:#02080bb0;font-size:13px}
+.p-bar b{font-weight:600}.p-bar time{font-variant-numeric:tabular-nums}
+.p-tray{margin-left:auto;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.p-side{overflow-y:auto;overscroll-behavior:contain;padding:clamp(20px,4vh,48px) 16px 28px clamp(16px,3.4vw,48px);scrollbar-width:none}
+.p-side h1{font-size:clamp(32px,4.2vw,44px);line-height:1.05;letter-spacing:-.025em;font-weight:650;margin:0 0 10px}
+.p-side p{margin:0 0 22px;color:#bfd0cd;max-width:38ch}
+.p-group{border:0;margin:0 0 20px;padding:0}
+.p-group legend,.p-group h2{font-size:14px;font-weight:600;color:#a9bfbb;margin:0 0 8px;padding:0}
+.p-row{display:flex;flex-wrap:wrap;gap:6px}
+.p-row button{font:500 14px/1 inherit;font-family:inherit;color:#f2f6f5;background:#0b1a1fd9;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.p-row button:hover{background:#17323a}
+.p-row button:active{transform:scale(.97)}
+.p-row button[aria-pressed=true]{background:#f2f6f5;color:#04100f}
+.p-row button:focus-visible{outline:2px solid #4ff0b7;outline-offset:2px}
+.p-row .p-play{background:#4ff0b7;color:#04211a;font-weight:600}
+.p-row .p-play:hover{background:#7bf6ca}
+.p-jump{position:sticky;top:-14px;z-index:1;display:none;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-14px -16px 10px;padding:0 16px;background:#050d12;box-shadow:0 1px #ffffff14}
+.p-jump button{flex:none;font-family:inherit;font-size:14px;font-weight:500;line-height:20px;height:44px;color:#a9bfbb;background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.p-jump button[aria-current]{color:#f2f6f5;box-shadow:inset 0 -2px #4ff0b7}
+.p-jump button:focus-visible{outline:2px solid #4ff0b7;outline-offset:-4px}
+.p-dots{display:inline-block;width:30px;height:10px;margin-right:9px;vertical-align:-1px;-webkit-mask:radial-gradient(circle at 4px 5px,#000 3.6px,#0000 4.2px) 0 0/10px 10px;mask:radial-gradient(circle at 4px 5px,#000 3.6px,#0000 4.2px) 0 0/10px 10px}
+.p-orb{display:flex;align-items:center;gap:26px;margin:0 0 6px}#orb{flex:none;width:112px;height:112px;margin:12px 0 12px 14px}#orbnote{font-size:15px;line-height:21px;min-height:21px;color:#dbe7e4!important;margin:0 0 12px!important}
+.p-tints{margin-top:8px}.p-tints button{width:44px;padding:0;display:grid;place-items:center}.p-tints i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.p-tints button[aria-pressed=true]{background:#17323a;box-shadow:inset 0 0 0 2px #f2f6f5}
+.p-row+.p-note{margin-top:8px!important}
+.p-note{font-size:14px;color:#a9bfbb!important;margin:4px 0 0!important}
+.p-screen{position:relative;overflow:hidden}
+.p-screen #stage{position:absolute;inset:0 0 0 auto;width:min(480px,100%);height:100%}
+.p-desk[data-edge=left]{grid-template-columns:minmax(0,1fr) minmax(280px,460px)}
+.p-desk[data-edge=left] .p-side{order:2;padding-inline:16px clamp(16px,3.4vw,48px)}
+.p-desk[data-edge=left] #stage{inset:0 auto 0 0}
+.p-notch{display:none}
+/* With the island, the part beside the controls is the screen: its menu bar has a notch in the middle. */
+.p-desk[data-place=notch]{grid-template:34px minmax(0,1fr)/minmax(260px,400px) minmax(0,1fr)}
+.p-desk[data-place=notch] .p-side{order:0;grid-area:1/1/-1/2;padding-inline:clamp(16px,2.4vw,40px) 16px;background:#050d12}
+.p-desk[data-place=notch] .p-bar{grid-area:1/2}
+.p-desk[data-place=notch] .p-screen{grid-area:1/2/-1/3;pointer-events:none}
+.p-desk[data-place=notch] #stage{inset:0 auto auto 50%;width:min(640px,100%);height:min(680px,100%);transform:translateX(-50%)}
+.p-desk[data-place=notch] .p-notch{display:block;grid-area:1/2;justify-self:center;width:190px;height:34px;border-radius:0 0 10px 10px;background:#000;z-index:3;pointer-events:none}
+@media(max-width:1000px){
+ .p-desk{grid-template-columns:minmax(0,1fr) 392px}
+ .p-desk[data-edge=left]{grid-template-columns:392px minmax(0,1fr)}
+}
+@media(max-width:699px){
+ .p-desk,.p-desk[data-edge=left]{grid-template:34px minmax(0,1fr) 216px/minmax(0,1fr)}
+ .p-side,.p-desk[data-edge=left] .p-side{order:3;padding:14px 16px 28px;background:#050d12}
+ .p-side h1{display:none}
+ .p-side{display:flex;flex-direction:column}
+ .p-side>*{flex:none}
+ .p-jump{display:flex;order:-3}
+ #hint{order:-1}
+ .p-side>:is([aria-labelledby=h-orb],[aria-labelledby=h-project]){order:-2}
+ .p-orb{gap:20px;margin:-4px 0 8px}
+ .p-group{scroll-margin-top:52px}
+ .p-side p{font-size:14px;margin-bottom:12px}
+ .p-group{margin-bottom:14px}
+ .p-bar{gap:12px}
+}
+@media(max-width:699px){
+ .p-desk[data-place=notch]{grid-template:34px minmax(0,1fr) 216px/minmax(0,1fr)}
+ .p-desk[data-place=notch] .p-side{grid-area:3/1;order:3;padding:14px 16px 28px}
+ .p-desk[data-place=notch] .p-bar{grid-area:1/1}
+ .p-desk[data-place=notch] .p-screen{grid-area:1/1/3/2}
+ .p-desk[data-place=notch] .p-notch{grid-area:1/1;width:124px}
+ .p-desk[data-place=notch] :is(#now,.p-tray,#day){display:none}
+ .p-desk[data-place=notch] .p-bar{justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){.p-row button{transition:none}}
+</style>
+<!-- APP_CSS -->
+</head>
+<body>
+<div class="p-desk" id="desk" data-edge="right">
+  <img class="p-wall" alt="" src="<!-- WALL -->">
+  <header class="p-bar"><b>EdgeMeter</b><span id="now">Idle dot</span>
+    <span class="p-tray"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#ffffff55" stroke-width="2.4"/><circle id="tray" cx="8" cy="8" r="6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 8 8)"/></svg><span id="traytext"></span></span>
+    <time><span id="day"></span> <span id="clock"></span></time></header>
+  <i class="p-notch" aria-hidden="true"></i>
+  <section class="p-side" aria-label="Preview controls">
+    <h1>EdgeMeter</h1>
+    <p id="hint">This page is your Mac's screen. Move the pointer to the small dot on the edge, swipe over it with two fingers, drag a ring away, or press a state below.</p>
+    <nav class="p-jump" id="jump" aria-label="Jump to"></nav>
+    <div class="p-group" role="group" aria-labelledby="h-orb"><h2 id="h-orb">New: the orb</h2><div class="p-orb"><div id="orb"></div><div class="p-row" id="orbs"></div></div><p class="p-note" id="orbnote" role="status"></p><div class="p-row p-tints" id="orbtints"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-project"><h2 id="h-project">Projects</h2><div class="p-row" id="projects"></div><p class="p-note" id="projectnote">Six made-up projects. In a card, the small name opens its project.</p></div>
+    <div class="p-group" role="group" aria-labelledby="h-edge"><h2 id="h-edge">Place</h2><div class="p-row" id="edges"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-state"><h2 id="h-state">Basics</h2><div class="p-row" id="states"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-ask"><h2 id="h-ask">Permissions</h2><div class="p-row" id="asks"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-make"><h2 id="h-make">Pictures</h2><div class="p-row" id="makes"></div><p class="p-note" id="makenote">The finished picture pops out of the black. Drag it away with the pointer, or point at it to keep it.</p></div>
+    <div class="p-group" role="group" aria-labelledby="h-help"><h2 id="h-help">Helpers</h2><div class="p-row" id="helps"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-code"><h2 id="h-code">Code sessions</h2><div class="p-row" id="code"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-usage"><h2 id="h-usage">Usage</h2><div class="p-row" id="usage"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-float"><h2 id="h-float">Desktop rings</h2><div class="p-row" id="floats"></div><p class="p-note">Or drag a ring away from the edge, and back in.</p></div>
+    <div class="p-group" role="group" aria-labelledby="h-theme"><h2 id="h-theme">Colours</h2><div class="p-row" id="themes"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-speed"><h2 id="h-speed">Speed</h2><div class="p-row" id="speeds"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-event"><h2 id="h-event">Events</h2><div class="p-row" id="events"></div></div>
+    <div class="p-group" role="group" aria-labelledby="h-scene"><h2 id="h-scene">Situations</h2><div class="p-row" id="scenes"></div></div>
+    <p class="p-note">All amounts here are samples. The Mac app reads your real usage.</p>
+  </section>
+  <main class="p-screen"><div id="stage" class="edge-stage" data-edge="right"></div></main>
+</div>
+<!-- APP_JS -->
+</body>
+</html>

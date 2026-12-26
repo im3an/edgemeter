@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EdgeMeter for Mac: your AI budget on the edge of the screen</title>
+<meta name="description" content="A free, open-source Mac app that shows how much of your Claude Code, Codex and Gemini CLI budget is used, tells you when a session needs you, and stays out of the way.">
+<meta name="theme-color" content="#050d12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EdgeMeter for Mac">
+<meta property="og:description" content="Your AI budget on the edge of your screen. Free and open source, now in beta.">
+<meta property="og:url" content="{{site}}">
+<meta property="og:image" content="{{site}}images/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{site}}">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="menubar">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="22" height="22">EdgeMeter</a>
+  <nav aria-label="Page"><a href="#features">Features</a><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="{{repo}}">GitHub</a></nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <img class="wall" src="wall.jpg" alt="">
+  <div class="pitch">
+    <h1>Your AI budget, on the edge of your screen</h1>
+    <p>EdgeMeter shows how much of your Claude Code, Codex and Gemini CLI budget is used, and tells you when a session is waiting for you. The rest of the time it is a small black bump.</p>
+    <div class="get">
+      <a class="button" href="{{arm64}}">Download for Apple silicon<small>M1 and later, {{arm64size}}</small></a>
+      <a class="button quiet" href="{{x64}}">Download for Intel<small>{{x64size}}</small></a>
+    </div>
+    <p class="fine">Free and open source. Beta {{version}}, for macOS 13 or later. <a href="#install">macOS blocks the first start, here is how to allow it.</a></p>
+  </div>
+  <div class="screen"><div id="stage" class="edge-stage" data-edge="right"></div></div>
+  <div class="try" id="try" role="group" aria-label="Try the app"></div>
+</section>
+
+<section class="features" id="features">
+  <article>
+    <div><h2>One ring for each tool</h2>
+      <p>Point at a ring to see what is spent, what is left and when your plan’s limit resets. If you are going to run out before that, the card says when.</p>
+      <p>EdgeMeter reads the logs your command-line tools already write. You need no account.</p></div>
+    <img src="images/sessions.jpg" width="880" height="1400" alt="The rail with three rings. A card beside the Claude ring shows €2.44 spent, €0.89 left and three sessions." loading="lazy">
+  </article>
+  <article>
+    <div><h2>Allow or deny without leaving your window</h2>
+      <p>When Claude Code or Codex asks for permission, the whole request opens at the edge: the command, or the change line by line.</p>
+      <p>EdgeMeter never decides for you, and the request still works in the terminal. This is off until you switch it on.</p></div>
+    <img src="images/permission.jpg" width="880" height="1400" alt="A request to change a file, with the old lines in red, the new ones in green, and the buttons Deny and Allow." loading="lazy">
+  </article>
+  <article>
+    <div><h2>Every project has a light</h2>
+      <p>It flows while a session works, breathes in amber when one needs you, and turns evenly green when the work is done.</p>
+      <p>Open a project to continue the session you left off, or to give it a budget of its own.</p></div>
+    <img src="images/board.jpg" width="880" height="1400" alt="The project board, sorted into waiting for you, working, finished and quiet. Each project has a small ball of light." loading="lazy">
+  </article>
+  <article>
+    <div><h2>See where the tokens went</h2>
+      <p>Heatmaps, models and a recap for the week, the month or the year. With a flat plan you see what the same usage would have cost at API prices.</p></div>
+    <img src="images/insights.jpg" width="880" height="1400" alt="A heatmap of a year of usage and one by weekday and hour." loading="lazy">
+  </article>
+</section>
+
+<section class="notch">
+  <img src="images/notch.jpg" width="1440" height="620" alt="EdgeMeter opened from the notch, with three rings and the card of Claude." loading="lazy">
+  <h2>It fits in the notch, too</h2>
+  <p>Left edge, right edge or notch. You can also pull a ring out and let it float above your other apps.</p>
+  <p><a class="button quiet" href="demo/">Try everything in the full demo</a></p>
+</section>
+
+<section class="install" id="install">
+  <h2>Install it in three steps</h2>
+  <p>EdgeMeter has no paid Apple certificate, so macOS blocks it the first time. You allow it once.</p>
+  <ol>
+    <li><h3>Unpack and open</h3><p>Unpack the zip and double-click <b>install.command</b>. macOS says that it was not opened. Click <b>Done</b>, not “Move to Trash”.</p></li>
+    <li><h3>Allow it</h3><p>Open <b>System Settings &gt; Privacy &amp; Security</b>, scroll down to <b>Security</b> and click <b>Open Anyway</b> next to install.command.</p></li>
+    <li><h3>Say how you pay</h3><p>EdgeMeter opens and lists the tools it found. Choose flat plan or pay per use for each of them.</p></li>
+  </ol>
+  <p class="fine">Prefer the terminal? Unpack the zip, then run <code>bash ~/Downloads/EdgeMeter/install.command</code>. The script copies the app to Applications, removes the download mark from that copy and starts it. <a href="{{repo}}/blob/main/install.command">Read it first</a>, if you like.</p>
+</section>
+
+<section class="privacy" id="privacy">
+  <h2>Your prompts stay on your Mac</h2>
+  <div>
+    <p><b>No account and no tracking.</b> From the logs EdgeMeter uses model names, times, token counts, limits and session details. Your conversations are neither stored nor sent.</p>
+    <p><b>Few connections.</b> Without extra providers it downloads only a public price list and exchange rates.</p>
+    <p><b>Open code.</b> Everything is on <a href="{{repo}}">GitHub</a> under the MIT licence, with <a href="{{repo}}/blob/main/docs/privacy.md">a list of every host it contacts</a>.</p>
+  </div>
+</section>
+
+<section class="end">
+  <h2>This is a beta</h2>
+  <p>Automated tests check every version, but it has not run on many different Macs yet. If something looks wrong, <a href="{{repo}}/issues/new/choose">tell us on GitHub</a>.</p>
+  <div class="get">
+    <a class="button" href="{{arm64}}">Download for Apple silicon<small>M1 and later, {{arm64size}}</small></a>
+    <a class="button quiet" href="{{x64}}">Download for Intel<small>{{x64size}}</small></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>EdgeMeter {{version}} · MIT licence · <a href="{{repo}}/releases">All releases</a> · <a href="{{repo}}/blob/main/docs/guide.md">Guide</a> · <a href="{{repo}}">Source code</a></p>
+  <p>All amounts on this page are samples. Not affiliated with Anthropic, OpenAI, Google or Apple. Names and logos belong to their owners.</p>
+</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>

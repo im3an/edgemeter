@@ -1,0 +1,53 @@
+/* Pictures: the one that pops out of the black, and the shelf in the card. Shared by sidebar, island and floating ring.
+   Only transform and opacity move. The black round a picture that is out is part of the outline; the ring of shadow is for
+   those behind it, and it never changes, so it is drawn once. */
+.media-pop { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.media-thumb {
+  position: relative; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 7px; background: #1c1c1f; color: #a1a1a8;
+  cursor: default; outline: none; pointer-events: auto; touch-action: manipulation; -webkit-user-drag: element; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.media-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+.media-thumb img[hidden] { display: none; }
+.media-thumb .sign { position: relative; display: block; }
+.media-thumb:not([data-plain]) .sign { position: absolute; left: 4px; bottom: 4px; color: #fff; padding: 2px; box-sizing: content-box; border-radius: 6px; background: rgb(0 0 0 / .55); }
+.media-thumb[data-loading]::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .4); }
+.media-thumb:is([data-state="failed"], [data-state="blocked"]) { color: #ff8078; background: #211617; }
+
+.media-pop .media-thumb { position: absolute; left: 0; top: 0; border-radius: 12px; box-shadow: 0 0 0 4px #000; will-change: transform, opacity; opacity: 0; touch-action: none; }
+.media-pop .media-thumb .sign { left: 6px; bottom: 6px; }
+
+.shelf { font-variant-numeric: tabular-nums; }
+.shelf :where(p, button, b) { margin: 0; }
+.shelf [hidden] { display: none !important; }
+.shelf-head { display: flex; align-items: baseline; gap: 7px; height: 34px; padding-top: 6px; white-space: nowrap; }
+.shelf-head b { font-size: 20px; line-height: 24px; font-weight: 400; letter-spacing: -.02em; }
+.shelf-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; line-height: 16px; color: var(--soft); }
+.shelf-jobs { padding-top: 7px; }
+.shelf-job { display: flex; align-items: center; gap: 7px; height: 18px; font-size: 11.5px; line-height: 18px; white-space: nowrap; }
+.shelf-job i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--color); }
+.shelf-job span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.shelf-job small { flex: none; font-size: 11.5px; color: var(--soft); }
+.shelf-grid { display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); gap: var(--gap); padding-top: 9px; }
+.shelf-grid .media-thumb { width: var(--cell); height: var(--cell); }
+/* A finger or a pointer on a picture: it comes a little forward. */
+.shelf-grid .media-thumb img { transition: transform 260ms cubic-bezier(.2, .8, .3, 1), opacity 160ms; }
+.shelf-grid .media-thumb:hover img { transform: scale(1.06); }
+.shelf-grid .media-thumb:active img { transform: scale(.97); transition-duration: 90ms; }
+.shelf-grid .media-thumb.chosen { box-shadow: 0 0 0 2px #000, 0 0 0 3.5px var(--color); }
+.shelf-grid .media-thumb:focus-visible { box-shadow: 0 0 0 2px var(--accent, #8ab4ff); }
+.shelf-empty { height: 20px; padding-top: 4px; font-size: 11.5px; line-height: 16px; color: var(--quiet); }
+/* the floating ring */
+.media-strip { display: flex; gap: 6px; }
+.media-strip .media-thumb { width: 44px; height: 44px; }
+.media-strip .media-thumb.chosen { box-shadow: 0 0 0 2px #000, 0 0 0 3.5px var(--color); }
+.shelf-menu { height: 42px; padding-top: 7px; }
+.shelf-menu p { height: 16px; font-size: 11.5px; line-height: 16px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.shelf-menu div, .media-acts) { display: flex; gap: 12px; height: 19px; }
+:is(.shelf-menu, .media-acts) button { font: inherit; font-size: 11.5px; line-height: 19px; color: #fff; white-space: nowrap; border-radius: 5px; background: none; border: 0; padding: 0; }
+:is(.shelf-menu, .media-acts) button:hover { text-decoration: underline; text-underline-offset: 3px; }
+:is(.shelf-menu, .media-acts) button:focus-visible { outline: 2px solid var(--accent, #8ab4ff); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf-grid .media-thumb img { transition: none; }
+  .shelf-grid .media-thumb:is(:hover, :active) img { transform: none; }
+}

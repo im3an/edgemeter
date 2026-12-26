@@ -1,0 +1,39 @@
+/* The MCP panel. Type, controls and pills come from settings.css, which must be loaded too. */
+.mcp {
+  /* The host fades the end of the list with black. Only as wide as the text, or it fills the round corner of the shape. */
+  > .st-scroll.st-scroll.st-scroll::before, > .st-scroll.st-scroll.st-scroll::after { margin-inline: var(--pad); }
+
+  .mc-title { margin: 0; font-size: 19px; line-height: 28px; font-weight: 600; letter-spacing: -.018em; &:focus-visible { outline: none; } }
+  .mc-head { margin: 0; font-size: 13.5px; line-height: 20px; font-weight: 550; letter-spacing: -.01em; }
+  h4 { margin: 0; font: inherit; }
+  .mc-ask { padding-bottom: 12px; > .st-hint { margin-top: 3px; text-wrap: pretty; } &[hidden] + section { border-top: 0; padding-top: 0; } + section { padding-top: 14px; border-top: 1px solid var(--line); } }
+  .mc-ask > .mc-row:first-of-type { margin-top: 6px; }
+  .mc-line { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; }
+  .mc-ask .mc-note { margin: -5px 48px 8px 27px; }
+  .mc-again { margin: -2px 0 10px 27px; }
+  .mc-gap.mc-gap { margin-top: 10px; }
+
+  .mc-list-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 30px; .st-select-box { flex: 0 1 190px; max-width: 190px; } }
+  .mc-body { padding-bottom: 12px; }
+  .mc-group { margin-top: 12px; > .st-hint { margin: 1px 0 4px 27px; } }
+  .mc-tool { display: flex; align-items: center; gap: 9px; min-height: 28px; color: var(--soft); }
+
+  .mc-server { padding-bottom: 9px; .mc-line { min-height: 32px; } + .mc-server { border-top: 1px solid #18181a; padding-top: 3px; } }
+  .mc-name { min-width: 0; display: flex; align-items: center; gap: 9px; bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; } }
+  .mc-dot { flex: none; width: 7px; height: 7px; margin: 0 5.5px; border-radius: 50%; background: #4ff0b7; }
+  .mc-server[data-state=off] .mc-dot { background: none; box-shadow: inset 0 0 0 1.5px #77777d; }
+  .mc-server[data-state=unknown] .mc-dot { background: #8c8c92; }
+  .mc-server:is([data-state=signin], [data-state=unapproved]) .mc-dot { background: var(--warn); }
+  .mc-server[data-state=trouble] .mc-dot { background: var(--bad); }
+  .mc-about { margin: -2px 0 0 27px; font-size: 12px; line-height: 16px; color: var(--dim); overflow-wrap: anywhere; }
+  .mc-state { color: var(--soft); }
+  .mc-server[data-state=trouble] .mc-state.bad { color: var(--bad); }
+  .mc-server:is([data-state=signin], [data-state=unapproved]) .mc-state.bad { color: var(--warn); }
+  .mc-said { margin-top: 3px; color: var(--soft); &.error { color: var(--bad); } }
+
+  .mc-check { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); .st-hint { margin-top: 2px; text-wrap: pretty; } }
+  .mc-end { margin-top: 12px; }
+  .mc-check-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0; }
+  @media (pointer: coarse) { .mc-line { min-height: 44px; } .st-switch, .st-link, .st-small, .st-select, .st-close { position: relative; &::after { content: ""; position: absolute; inset: -12px -6px; } } .mc-check-buttons { row-gap: 18px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation: none !important; } }
+}

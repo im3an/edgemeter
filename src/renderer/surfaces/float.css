@@ -1,0 +1,108 @@
+/* A ring that floats: in a window of its own (html.float-app) or in a drawn desktop (.float-layer). Only transform and
+   opacity move, and the one small path of the black. No filter, shadow, mask or clip. */
+html.float-app, html.float-app body { height: 100%; margin: 0; overflow: hidden; background: transparent; }
+html.float-app body { position: relative; }
+
+.float-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+
+.float {
+  color-scheme: dark;
+  --text: #fff;
+  --soft: #a1a1a8;
+  --quiet: #85858d;
+  --track: #2b2b2e;
+  --amber: #ffb340;
+  --red: #ff5a52;
+  position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; pointer-events: none;
+  color: var(--text);
+  font: 13px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; text-align: start;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  user-select: none; -webkit-user-select: none; cursor: default;
+}
+.float, .float *, .float *::before, .float *::after { box-sizing: border-box; }
+.float :where(p, b, ul, li, button) { margin: 0; padding: 0; }
+html.float-app .float { left: 50%; top: 50%; }
+.float[hidden] { display: none; }
+
+.float .blob { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.float .ink { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; overflow: visible; display: block; }
+.float .ink path { fill: #000; }
+.float.open .ink path { pointer-events: auto; }
+
+.float .face {
+  position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; border-radius: 50%; border: 0; background: none; color: #fff;
+  font: inherit; display: grid; place-items: center; outline: none; cursor: default;
+  pointer-events: auto; touch-action: none; will-change: transform;
+}
+.float .face:focus-visible { box-shadow: 0 0 0 2px var(--accent, #8ab4ff); }
+.float .inner { position: relative; width: 44px; height: 44px; display: grid; place-items: center; transition: transform 320ms cubic-bezier(.3, 1.5, .5, 1); }
+/* In use it comes forward and glows, exactly like in the rail: nothing changes when it comes off. */
+.float .inner::before {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%; opacity: 0; transition: opacity 260ms;
+  background: radial-gradient(circle closest-side, transparent 40%, color-mix(in srgb, var(--color) 26%, transparent) 62%, color-mix(in srgb, var(--color) 26%, transparent) 72%, color-mix(in srgb, var(--color) 7%, transparent) 86%, transparent);
+}
+.float .face:active .inner { transform: scale(.96); transition-duration: 120ms; }
+.float .face:hover .inner, .float.held .inner { transform: scale(1.055); }
+.float:not([data-dim]) .face:hover .inner::before, .float.held:not([data-dim]) .inner::before { opacity: 1; }
+.float .arcs, .float .activity-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.float .activity-layer { pointer-events: none; }
+.float .arcs circle { fill: none; stroke-width: 4; }
+.float .arcs .track { stroke: var(--track); }
+.float .arcs .value { stroke: var(--color); stroke-linecap: round; }
+.float .arcs .lap { stroke: color-mix(in srgb, var(--color) 40%, white); stroke-linecap: round; }
+.float .arcs .gap { stroke: none; fill: #000; }
+.float .icon { display: grid; }
+.float .glyph { position: relative; display: block; }
+.float[data-dim] .glyph { opacity: .45; }
+.float .badge {
+  position: absolute; bottom: -3px; left: -3px; width: 15px; height: 15px; border-radius: 50%; display: none; place-items: center;
+  box-shadow: 0 0 0 2.5px #000; background: var(--track); color: #fff; font-size: 10.5px; line-height: 15px; font-weight: 700; text-align: center;
+}
+.float:is([data-status="warn"], [data-status="over"], [data-status="error"]) .badge { display: grid; }
+.float[data-status="warn"] .badge { background: var(--amber); color: #231500; }
+.float[data-status="over"] .badge { background: var(--red); }
+.float[data-status="error"] .badge { background: #55555b; }
+
+/* ---- the card beside it ---- */
+.float .card { position: absolute; top: -32px; left: 38px; width: 218px; padding-top: 9px; opacity: 0; visibility: hidden; pointer-events: none; will-change: transform, opacity; }
+.float .card.left { left: auto; right: 38px; }
+.float .card.up { top: auto; bottom: -32px; padding: 0 0 9px; }
+.float .card > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.float .head { display: flex; align-items: baseline; gap: 7px; height: 19px; line-height: 19px; }
+.float .head b { font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
+.float .head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--soft); font-variant-numeric: normal; }
+.float .figures { font-size: 12px; line-height: 15px; height: 15px; }
+.float .figures.over { color: #ff8078; }
+.float .extra { font-size: 11px; line-height: 14px; height: 14px; color: var(--quiet); }
+.float .extra.soon { color: #ffc56b; }
+.float .extra:empty, .float .figures:empty { display: none; }
+.float .media-strip { position: absolute; left: 0; top: 67px; overflow: visible; }
+.float .card.up .media-strip { top: auto; bottom: 67px; }
+.float .media-acts { pointer-events: auto; }
+.float :where(.media-acts) [hidden] { display: none; }
+.float .card.few { padding-top: 15px; }
+.float .card.up.few { padding: 0 0 15px; }
+.float .sessions { list-style: none; margin-top: 8px; }
+.float .card.up .sessions { margin: 0 0 8px; }
+.float .sessions li { display: flex; gap: 6px; height: 17px; font-size: 11.5px; line-height: 17px; }
+.float .sessions li b { font-weight: 500; flex: 0 20 auto; min-width: 34px; overflow: hidden; text-overflow: ellipsis; }
+.float .sessions li span { color: var(--soft); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.float .sessions li i { flex: none; margin-left: auto; font-style: normal; color: var(--quiet); }
+.float .sessions li[data-state="waiting"] span { color: #ffc56b; }
+.float .sessions li[data-state="error"] span { color: #ff8078; }
+
+/* ---- the drawn desktop only ---- */
+.float-menu {
+  position: absolute; left: 0; top: 0; min-width: 132px; padding: 5px; border-radius: 14px; background: #000; pointer-events: auto; opacity: 0;
+  font: 13px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; transition: opacity 120ms;
+}
+.float-menu.on { opacity: 1; }
+.float-menu button { display: block; width: 100%; margin: 0; padding: 7px 10px; border: 0; border-radius: 9px; background: none; color: #fff; font: inherit; text-align: start; outline: none; }
+.float-menu button:hover, .float-menu button:focus-visible { background: #2b2b2e; }
+.float-layer .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .float .inner { transition: none; }
+  .float .face:hover .inner, .float.held .inner, .float .face:active .inner { transform: none; }
+}

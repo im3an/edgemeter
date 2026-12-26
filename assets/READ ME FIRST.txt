@@ -1,0 +1,37 @@
+EdgeMeter - how to install
+
+EdgeMeter is free and has no paid Apple certificate, so macOS blocks it the
+first time. You allow it once.
+
+1. Unpack the zip in Finder if your browser has not done so.
+
+2. Double-click "install.command".
+   macOS says it was not opened because Apple could not verify it.
+   Click "Done" (not "Move to Trash").
+
+3. Open System Settings > Privacy & Security and scroll down to "Security".
+   Next to the message about "install.command" click "Open Anyway",
+   click "Open Anyway" again and confirm with your password or Touch ID.
+   The button is there for about an hour after step 2.
+
+   macOS 13 and 14: you can instead Control-click "install.command",
+   choose "Open", then "Open".
+
+A Terminal window opens. The script copies EdgeMeter to Applications, removes
+the download mark from that copy and starts it. You will see a small black
+bump on the right edge of the screen, and an icon in the menu bar.
+
+
+Or use Terminal instead of steps 2 and 3. If the folder is in Downloads, paste:
+
+   bash ~/Downloads/EdgeMeter/install.command
+
+
+Good to know
+- Please use the script instead of dragging the app to Applications yourself.
+  A copy made in Finder keeps the download mark and stays blocked.
+- To update, install the new version the same way. Settings are kept. macOS may
+  ask for your login password once so that the new version can read the API keys
+  you saved; choose "Always Allow".
+- To remove EdgeMeter, turn off "launch at login" in its settings, quit it from
+  the menu bar and move it to the Trash.

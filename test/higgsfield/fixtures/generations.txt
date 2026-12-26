@@ -1,0 +1,4 @@
+items[2]{id,type,status,model,url,file_name,createdAt}:
+  1a2b3c4d-0000-4000-8000-000000000001,image,completed,nano_banana_3,"https://media.example.com/user_X/hf_20260102_030405_1a2b3c4d.png",hf_20260102_030405_1a2b3c4d.png,1798022859.5
+  1a2b3c4d-0000-4000-8000-000000000002,video,in_progress,kling_3,null,null,1798022767.25
+next_cursor: 1798022767.25
