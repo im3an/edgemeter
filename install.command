@@ -60,10 +60,11 @@ target="$folder/$name"
 [ "$source" != "$target" ] || fail "start this script from the unpacked download, not from $folder."
 
 # By exact process name, only this user's. Helper processes have other names and quit with the app.
-running() { pgrep -U "$(id -u)" -x EdgeMeter >/dev/null; }
+# -a: also when EdgeMeter itself started this script for an update; macOS leaves out such ancestors otherwise.
+running() { pgrep -a -U "$(id -u)" -x EdgeMeter >/dev/null; }
 if running; then
   echo "Quitting the running EdgeMeter ..."
-  pkill -U "$(id -u)" -x EdgeMeter
+  pkill -a -U "$(id -u)" -x EdgeMeter
   tries=0
   while running && [ "$tries" -lt 20 ]; do
     sleep 0.5
