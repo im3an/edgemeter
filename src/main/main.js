@@ -4,6 +4,7 @@ import {
   app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, Notification, powerMonitor, powerSaveBlocker,
   protocol, safeStorage, screen, shell, systemPreferences,
 } from 'electron';
+import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -22,6 +23,7 @@ import { createLogin } from './login.js';
 import { NAMES as ENV_NAMES, loginShell, readShellEnv } from './shell-env.js';
 import { createTray, installApplicationMenu } from './menus.js';
 import { dueNotifications } from './notify.js';
+import { createUpdates, placeOf } from './updates.js';
 import { createOverlay, lockDown } from './overlay.js';
 import { createHandler, SCHEME } from './protocol.js';
 import { createIds, createProjects } from './projects.js';
@@ -143,6 +145,7 @@ async function run() {
   const network = createNetwork(app.getVersion());
   let higgsfield = null;
   let projects = null;
+  let updates = null;
 
   const followZone = createZoneWatch();
   const engine = (await loadEngine())({
@@ -191,6 +194,7 @@ async function run() {
       settings, anchorY: overlay.anchorY(), notch: overlay.notch(), naturalScroll: natural, permissions: permissions?.status() ?? {}, toolFiles,
       higgsfield: higgsfield?.status() ?? NO_HIGGSFIELD, mcpServer: mcpStatus(),
       boardHotkeyOk: hotkeys.ok('board'), // switching projects on or off changes it
+      update: updates?.state() ?? { state: 'none' },
     });
     floating?.sync();
   };
@@ -260,6 +264,7 @@ async function run() {
       projects.configure(settings);
     }
     higgsfield.configure(settings);
+    updates?.configure(settings.updates);
     pushSettings();
     tray?.update();
     refresh(false).catch((err) => log('refresh:', err));
@@ -518,6 +523,22 @@ async function run() {
     note.show();
   }
 
+  // --- Updates ---------------------------------------------------------------------------------------------------
+
+  // Only in the packaged app: a checkout is updated with git.
+  updates = app.isPackaged && process.platform === 'darwin' ? createUpdates({
+    version: app.getVersion(), arch: process.arch, dir: path.join(userData, 'update'), app: placeOf(process.execPath), fetch: network.fetch, log,
+    run: (command, args) => new Promise((resolve) => { execFile(command, args, { timeout: 120_000 }, (error, stdout) => resolve({ code: error ? 1 : 0, stdout: String(stdout) })); }),
+    onChange: () => { pushSettings(); tray?.update(); },
+    onFound: ({ version }) => { if (settings.notifications) notify({ title: `EdgeMeter ${version} is ready`, body: 'Click to see the update in the settings.', opens: 'settings' }); },
+  }) : null;
+  function installUpdate() {
+    const { state, self, page } = updates?.state() ?? { state: 'none' };
+    if (state !== 'none' && !self) shell.openExternal(page);
+    else updates?.install().catch((err) => log('update:', err));
+    return updates?.state() ?? { state: 'none' };
+  }
+
   // Polling and the pointer watch stop while nobody can look at the screen.
   const away = new Set();
   let polling = false;
@@ -595,6 +616,8 @@ async function run() {
     prompt: () => openSidebar('prompt'),
     mcp: () => openSidebar('mcp'),
     board: () => openSidebar('board'),
+    update: () => installUpdate(),
+    whatsNew: () => { const { page } = updates?.state() ?? {}; if (page) shell.openExternal(page); },
     quit: () => app.quit(),
   };
   installApplicationMenu({ actions, development });
@@ -608,7 +631,7 @@ async function run() {
         return {
           visible: overlay.isVisible(), period: settings.period, launchAtLogin: settings.launchAtLogin,
           loginSupported: login.supported, snapshot, theme: settings.theme, promptHotkey: settings.promptHotkey,
-          projects: settings.projects, boardHotkey: settings.boardHotkey,
+          projects: settings.projects, boardHotkey: settings.boardHotkey, update: updates?.state(),
         };
       },
     });
@@ -676,6 +699,7 @@ async function run() {
       login: login.state(settings),
       platform: process.platform,
       version: app.getVersion(),
+      update: updates?.state() ?? { state: 'none' },
       hotkeyOk: hotkeys.ok('main'),
       promptHotkeyOk: hotkeys.ok('prompt'),
       boardHotkeyOk: hotkeys.ok('board'),
@@ -690,6 +714,7 @@ async function run() {
     applySettings({ welcomed: settings.welcomed, ...check.settings(value), floating: settings.floating });
     return { settings, hotkeyOk: hotkeys.ok('main'), promptHotkeyOk: hotkeys.ok('prompt'), boardHotkeyOk: hotkeys.ok('board'), login: login.state(settings) };
   });
+  handle('edge:install-update', () => installUpdate());
   handle('edge:refresh', async () => withStates(await refresh(true)));
   handle('edge:set-secret', async (id, value) => {
     // A key can always be removed, but only kept for a provider that has one.
@@ -907,6 +932,7 @@ async function run() {
   projects.configure(settings);
   if (Object.keys(toolFiles).length) pushSettings();
   updatePolling();
+  updates?.configure(settings.updates);
   Promise.resolve(permissions.start()).catch((err) => log('permission requests:', err));
   mcpServer.start().then(() => { mcpStatus({ fresh: true }); pushSettings(); }).catch((err) => log('mcp server:', err.name));
   sendRecap();

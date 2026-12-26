@@ -9,8 +9,19 @@
 [Website](https://im3an.github.io/edgemeter/) · [Download the beta](https://github.com/im3an/edgemeter/releases) · [Live demo](https://im3an.github.io/edgemeter/demo/) · [Guide](docs/guide.md)
 
 [![Tests](https://github.com/im3an/edgemeter/actions/workflows/test.yml/badge.svg)](https://github.com/im3an/edgemeter/actions/workflows/test.yml)
+[![Downloads](https://img.shields.io/github/downloads/im3an/edgemeter/total?color=4ff0b7&label=downloads)](https://github.com/im3an/edgemeter/releases)
+[![Version](https://img.shields.io/github/v/release/im3an/edgemeter?include_prereleases&color=8ab4ff&label=version)](CHANGELOG.md)
+[![macOS 13 or later](https://img.shields.io/badge/macOS-13%20or%20later-lightgrey)](#install)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
-<img src="docs/images/hero.jpg" width="900" alt="The rail at the right edge of the screen with three rings. The card beside the middle one shows what is spent, what is left and three coding sessions.">
+<a href="https://im3an.github.io/edgemeter/">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero.jpg">
+  <img src="docs/images/tour.webp" width="860" alt="A tour of EdgeMeter: rings at the right edge of the screen, a permission request, the project board, a heatmap and the colour themes.">
+</picture>
+</a>
+
+**[Try it in your browser](https://im3an.github.io/edgemeter/)**, nothing to install
 
 </div>
 
@@ -59,7 +70,7 @@ bash ~/Downloads/EdgeMeter/install.command
 ```
 
 The [script](install.command) copies the app to `/Applications` (or `~/Applications` if you cannot write there), removes the quarantine mark from that copy only, and
-opens it. It does not use `sudo`. Install updates the same way. The guide says how to [remove](docs/guide.md#remove-it) EdgeMeter again.
+opens it. It does not use `sudo`. You need this once: from then on EdgeMeter [updates itself](docs/guide.md#updates) with one click. The guide says how to [remove](docs/guide.md#remove-it) EdgeMeter again.
 
 ## Privacy
 
@@ -73,7 +84,6 @@ API keys are encrypted with a key from the macOS Keychain. [All details, with ev
   read saved API keys. If you refuse, the keys are kept and the settings say that they cannot be read.
 - Usage on other computers, on the web or in desktop apps is not in the local logs and is not counted.
 - Estimates follow list prices. Discounts, credits and taxes are not known.
-- No automatic updates.
 - In the notch, EdgeMeter also stays visible over full-screen apps.
 
 ## Development

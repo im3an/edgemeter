@@ -10,7 +10,7 @@
 <meta property="og:title" content="EdgeMeter for Mac">
 <meta property="og:description" content="Your AI budget on the edge of your screen. Free and open source, now in beta.">
 <meta property="og:url" content="{{site}}">
-<meta property="og:image" content="{{site}}images/hero.jpg">
+<meta property="og:image" content="{{site}}images/social.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{{site}}">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="menubar">
+<header class="menubar t">
   <a class="brand" href="#top"><img src="icon.svg" alt="" width="22" height="22">EdgeMeter</a>
   <nav aria-label="Page"><a href="#features">Features</a><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="{{repo}}">GitHub</a></nav>
 </header>
@@ -26,20 +26,24 @@
 <main>
 <section class="hero" id="top">
   <img class="wall" src="wall.jpg" alt="">
-  <div class="pitch">
+  <div class="pitch t">
     <h1>Your AI budget, on the edge of your screen</h1>
     <p>EdgeMeter shows how much of your Claude Code, Codex and Gemini CLI budget is used, and tells you when a session is waiting for you. The rest of the time it is a small black bump.</p>
     <div class="get">
       <a class="button" href="{{arm64}}">Download for Apple silicon<small>M1 and later, {{arm64size}}</small></a>
       <a class="button quiet" href="{{x64}}">Download for Intel<small>{{x64size}}</small></a>
     </div>
+    <p class="live" data-downloads hidden><i></i><span><b data-total></b> <span data-word>downloads</span> so far</span></p>
     <p class="fine">Free and open source. Beta {{version}}, for macOS 13 or later. <a href="#install">macOS blocks the first start, here is how to allow it.</a></p>
   </div>
-  <div class="screen"><div id="stage" class="edge-stage" data-edge="right"></div></div>
-  <div class="try" id="try" role="group" aria-label="Try the app"></div>
+  <div class="screen"><div id="stage" class="edge-stage" data-edge="right"></div><button class="tap on" id="tap" type="button">This is live. Click it.</button></div>
+  <div class="try t" id="try">
+    <p id="says" aria-live="polite">This is the real app, with sample data.</p>
+    <div class="steps" id="steps" role="group" aria-label="Try the app"></div>
+  </div>
 </section>
 
-<section class="features" id="features">
+<section class="features t" id="features">
   <article>
     <div><h2>One ring for each tool</h2>
       <p>Point at a ring to see what is spent, what is left and when your plan’s limit resets. If you are going to run out before that, the card says when.</p>
@@ -65,14 +69,14 @@
   </article>
 </section>
 
-<section class="notch">
+<section class="notch t">
   <img src="images/notch.jpg" width="1440" height="620" alt="EdgeMeter opened from the notch, with three rings and the card of Claude." loading="lazy">
   <h2>It fits in the notch, too</h2>
   <p>Left edge, right edge or notch. You can also pull a ring out and let it float above your other apps.</p>
   <p><a class="button quiet" href="demo/">Try everything in the full demo</a></p>
 </section>
 
-<section class="install" id="install">
+<section class="install t" id="install">
   <h2>Install it in three steps</h2>
   <p>EdgeMeter has no paid Apple certificate, so macOS blocks it the first time. You allow it once.</p>
   <ol>
@@ -83,16 +87,22 @@
   <p class="fine">Prefer the terminal? Unpack the zip, then run <code>bash ~/Downloads/EdgeMeter/install.command</code>. The script copies the app to Applications, removes the download mark from that copy and starts it. <a href="{{repo}}/blob/main/install.command">Read it first</a>, if you like.</p>
 </section>
 
-<section class="privacy" id="privacy">
+<section class="privacy t" id="privacy">
   <h2>Your prompts stay on your Mac</h2>
   <div>
     <p><b>No account and no tracking.</b> From the logs EdgeMeter uses model names, times, token counts, limits and session details. Your conversations are neither stored nor sent.</p>
     <p><b>Few connections.</b> Without extra providers it downloads only a public price list and exchange rates.</p>
+    <p><b>This page does not follow you either.</b> It sets no cookies. The number of downloads comes from GitHub, which counts files and not people.</p>
     <p><b>Open code.</b> Everything is on <a href="{{repo}}">GitHub</a> under the MIT licence, with <a href="{{repo}}/blob/main/docs/privacy.md">a list of every host it contacts</a>.</p>
   </div>
 </section>
 
-<section class="end">
+<!-- coffee --><section class="coffee t" id="coffee">
+  <div><h2>EdgeMeter is free. Coffee is not.</h2><p>If it saves you a surprise on your next bill, you can buy its maker a coffee. The app stays free either way.</p></div>
+  <a class="button" href="{{coffee}}">Buy me a coffee</a>
+</section><!-- /coffee -->
+
+<section class="end t">
   <h2>This is a beta</h2>
   <p>Automated tests check every version, but it has not run on many different Macs yet. If something looks wrong, <a href="{{repo}}/issues/new/choose">tell us on GitHub</a>.</p>
   <div class="get">
@@ -102,8 +112,8 @@
 </section>
 </main>
 
-<footer>
-  <p>EdgeMeter {{version}} · MIT licence · <a href="{{repo}}/releases">All releases</a> · <a href="{{repo}}/blob/main/docs/guide.md">Guide</a> · <a href="{{repo}}">Source code</a></p>
+<footer class="t">
+  <p>EdgeMeter {{version}} · MIT licence · <a href="{{repo}}/releases">All releases</a> · <a href="{{repo}}/blob/main/docs/guide.md">Guide</a> · <a href="{{repo}}">Source code</a><!-- coffee --> · <a href="{{coffee}}">Buy me a coffee</a><!-- /coffee --></p>
   <p>All amounts on this page are samples. Not affiliated with Anthropic, OpenAI, Google or Apple. Names and logos belong to their owners.</p>
 </footer>
 <script type="module" src="main.js"></script>

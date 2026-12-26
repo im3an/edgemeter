@@ -49,6 +49,32 @@ describe('settings panel', { skip: kit ? false : 'Playwright is not installed' }
     assert.equal(await dirty(), false);
   });
 
+  test('a new version: offered at the top, shows how far it is, and never throws unsaved changes away', async () => {
+    await open();
+    const row = p.locator('.st-update');
+    assert.equal(await row.isVisible(), false);
+    const tell = (update) => p.evaluate((u) => t.external(t.state.settings, { update: u }), { version: '2.0.0', page: 'https://github.com/im3an/edgemeter/releases/tag/v2.0.0', self: true, percent: 0, message: '', ...update });
+    await tell({ state: 'available' });
+    const button = row.locator('.st-pill');
+    assert.match(await row.textContent(), /EdgeMeter 2\.0\.0 is ready/);
+    await p.getByRole('radio', { name: 'Tokens' }).click();
+    await button.click();
+    assert.match(await row.textContent(), /Save or undo your changes first/);
+    assert.equal((await calls('installUpdate')).length, 0);
+    await p.getByRole('radio', { name: 'Percent' }).click();
+    await button.click();
+    assert.equal((await calls('installUpdate')).length, 1);
+    await tell({ state: 'loading', percent: 42 });
+    assert.deepEqual([await button.textContent(), await button.isDisabled()], ['42%', true]);
+    await tell({ state: 'failed', message: 'The update did not work. Your version stays as it is.' });
+    assert.match(await row.textContent(), /stays as it is.*Try again/);
+    await tell({ state: 'available', self: false });
+    assert.equal(await button.textContent(), 'Download');
+    await tell({ state: 'none' });
+    assert.equal(await row.isVisible(), false);
+    assert.deepEqual(p.errors, []);
+  });
+
   test('a failed save keeps the edits and says why', async () => {
     await open();
     await p.evaluate(() => { t.failSave = true; });

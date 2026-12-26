@@ -27,4 +27,7 @@ One topic per pull request, with a test if behaviour changes.
 
 1. Set the version in `package.json` and `package-lock.json`, and describe it in `CHANGELOG.md`.
 2. On GitHub, open **Actions > Release** and press **Run workflow**. It tests, builds both Mac versions, starts one of them and publishes them. A version with `-beta` becomes a pre-release.
-3. The website takes its download links from the version in `package.json` and updates itself with the next push.
+3. Every installed EdgeMeter finds the new version within a day and offers it. Before it is published, the workflow lets an older version update itself to it on a real Mac.
+4. The website takes its download links from the version in `package.json` and updates itself with the next push. The number of downloads and the newest files come from GitHub while somebody looks at the page.
+
+`node scripts/screenshots.mjs` and `node scripts/tour.mjs` take the pictures in `docs/images` again.

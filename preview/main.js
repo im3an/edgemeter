@@ -26,7 +26,7 @@ const STATES = [
 ];
 const ASKS = [['command', 'Claude asks'], ['codex', 'Codex asks'], ['edit', 'File change'], ['three', 'Three at once'], ['rule', 'Always allow']];
 const MAKES = [['image', 'Make an image'], ['video', 'Make a video'], ['several', 'Several pictures'], ['fail', 'Generation failed']];
-const HELPS = [['prompt', 'Quick prompt'], ['mcp', 'MCP servers'], ['runsout', 'Limit runs out']];
+const HELPS = [['prompt', 'Quick prompt'], ['mcp', 'MCP servers'], ['runsout', 'Limit runs out'], ['update', 'New version']];
 const PROJECTS = [['card', 'Project card'], ['continue', 'Continue a session'], ['budget', 'Project budget'], ['board', 'Project board'], ['many', 'Many projects']];
 const USAGE = [['plan', 'Subscription'], ['recap', 'Recap'], ['heatmap', 'Heatmap'], ['models', 'Models']];
 const CODE = [['working', 'Working'], ['waiting', 'Needs you'], ['done', 'Done'], ['error', 'Error'], ['several', 'Several']];
@@ -231,6 +231,11 @@ buttons('makes', MAKES, async (key) => {
 buttons('helps', HELPS, async (key) => {
   tour += 1;
   tidy();
+  if (key === 'update') {
+    mock.set({ update: { state: 'available', version: '1.10.0', page: 'https://github.com/im3an/edgemeter/releases', percent: 0, message: '', self: true } });
+    sidebar.command('settings');
+    return;
+  }
   if (key !== 'runsout') { sidebar.command(key); return; }
   scene('runsout');
   sidebar.goto('card:1');

@@ -79,6 +79,7 @@ export function defaultSettings({ locale } = {}) {
     boardHotkey: '',
     launchAtLogin: false,
     notifications: true,
+    updates: true, // look for a new version once a day
     warnAt: 80,
     click: 'open',
     recap: 'off',
@@ -270,6 +271,7 @@ export function normalizeSettings(input, { locale } = {}) {
       boardHotkey: shortcut(s.boardHotkey, d.boardHotkey),
       launchAtLogin: bool(s.launchAtLogin, d.launchAtLogin),
       notifications: bool(s.notifications, d.notifications),
+      updates: bool(s.updates, d.updates),
       warnAt: Math.round(num(s.warnAt, 1, 100, d.warnAt)),
       click: oneOf(s.click, CLICKS, d.click),
       recap: oneOf(s.recap, RECAPS, d.recap),

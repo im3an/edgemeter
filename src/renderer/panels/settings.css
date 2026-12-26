@@ -323,6 +323,17 @@
     .st-input { padding: 0 8px; font-size: 12.5px; }
   }
 
+  /* a new version */
+  .st-update {
+    position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px 12px 12px 14px; border-radius: 14px; background: var(--track);
+    &::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent, #8ab4ff); transform-origin: 0 0; scale: var(--done, 0) 1; transition: scale .3s linear; }
+    &[hidden] { display: none; }
+    > div { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 3px; }
+    b { font-size: 13px; font-weight: 500; }
+    .st-link { font-size: 12px; }
+    .st-pill { flex: none; width: auto; min-width: 84px; height: 32px; padding: 0 14px; font-size: 13px; font-variant-numeric: tabular-nums; &:disabled { background: #2a2a2d; color: var(--soft); } }
+  }
+
   /* footer */
   .st-footer { flex: none; padding: 10px var(--pad) 20px; }
   .st-message { font-size: 12px; line-height: 16px; color: var(--bad); padding: 0 2px 9px; overflow-wrap: anywhere; &.note { color: var(--soft); } }

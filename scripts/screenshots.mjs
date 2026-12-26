@@ -27,6 +27,7 @@ const SHOTS = {
   mcp: [['MCP servers'], CROP, 1800],
   notch: [['Notch', 'Card'], { x: 360, y: 0, width: 720, height: 310 }, 1800],
   prompt: [['Quick prompt'], CROP, 1800],
+  update: [['New version'], { x: 1000, y: 0, width: 440, height: 340 }, 1800],
   floating: [['Pull one out'], CROP, 2600],
 };
 

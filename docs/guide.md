@@ -17,6 +17,7 @@ Everything EdgeMeter can do, and how to switch it off again. For the download an
 - [Providers](#providers)
   - [Custom feed](#custom-feed)
   - [Claude Code plan limits](#claude-code-plan-limits)
+- [Updates](#updates)
 - [Remove it](#remove-it)
 
 ## First start
@@ -203,6 +204,23 @@ changed the status line since, EdgeMeter leaves your version alone.
 **Before you delete the app**, disconnect. If you forgot, nothing breaks: the script works without the app. To undo it by
 hand, take `statusLine` out of `~/.claude/settings.json`, or copy the one from the backup back in, and then delete
 `~/.edgemeter`. In that order, because without the script a status line you had before would stay empty.
+
+## Updates
+
+EdgeMeter looks at the [releases](https://github.com/im3an/edgemeter/releases) on GitHub once a day. When there is a new version, you get a notification, and the menu
+and the settings show **Update**. Nothing is downloaded or installed before you click it. Your settings stay.
+
+<img src="images/update.jpg" width="440" alt="The settings with a line that says that a new version is ready, and an Update button">
+
+A click downloads the zip for your Mac and compares it with the checksum that GitHub states for it. EdgeMeter then checks that it contains this app, this version and a
+whole signature, closes, replaces itself and opens again. If something goes wrong, the version you have stays, and you get a link to the download instead.
+
+macOS may ask two things after an update, because EdgeMeter has no paid Apple certificate:
+
+- whether EdgeMeter may change apps (*System Settings > Privacy & Security > App Management*). Without it, install the download with `install.command`.
+- once for your login password, before the app can read your stored API keys again.
+
+*Look for updates once a day* in the settings switches it off. Betas are only offered to those who use a beta.
 
 ## Remove it
 

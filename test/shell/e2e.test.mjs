@@ -111,12 +111,12 @@ test('window, bridge and page isolation', { skip }, async (t) => {
   assert.equal(p.url, 'edge://app/renderer/index.html');
   assert.deepEqual(p.keys, ['answerRequest', 'checkMcp', 'clearHistory', 'clearProjects', 'connectClaudeLimits', 'connectHiggsfield', 'connectMcp', 'connectPermissions', 'copyText',
     'disconnectClaudeLimits', 'disconnectHiggsfield', 'disconnectMcp', 'disconnectPermissions', 'drag', 'dragMedia', 'floatAvoid', 'floatDock', 'floatEnd', 'floatMove', 'floatStart',
-    'getInsights', 'getMcp', 'getProject', 'getProjects', 'getPromptTargets', 'getRecap', 'getRules', 'getState', 'getWelcome', 'listOpeners', 'onCommand', 'onFloating', 'onProjects', 'onRequests', 'onSettings', 'onSnapshot',
+    'getInsights', 'getMcp', 'getProject', 'getProjects', 'getPromptTargets', 'getRecap', 'getRules', 'getState', 'getWelcome', 'installUpdate', 'listOpeners', 'onCommand', 'onFloating', 'onProjects', 'onRequests', 'onSettings', 'onSnapshot',
     'openExternal', 'openMedia', 'openProject', 'openTool', 'quit', 'refresh', 'removeRule', 'resumeSession', 'saveSettings', 'seenSession', 'setHotkeySuspended', 'setInteractive', 'setKeyboard', 'setMcp', 'setProject', 'setSecret',
     'showMenu', 'startPrompt', 'testProvider']);
   assert.deepEqual([p.require, p.process], ['undefined', 'undefined']);
   const { state } = p.seen;
-  assert.deepEqual(Object.keys(state).sort(), ['anchorY', 'boardHotkeyOk', 'claudeLimits', 'displays', 'higgsfield', 'hotkeyOk', 'login', 'mcpServer', 'naturalScroll', 'notch', 'permissions', 'platform', 'promptHotkeyOk', 'requests', 'secretProblems', 'secrets', 'settings', 'snapshot', 'toolFiles', 'version']);
+  assert.deepEqual(Object.keys(state).sort(), ['anchorY', 'boardHotkeyOk', 'claudeLimits', 'displays', 'higgsfield', 'hotkeyOk', 'login', 'mcpServer', 'naturalScroll', 'notch', 'permissions', 'platform', 'promptHotkeyOk', 'requests', 'secretProblems', 'secrets', 'settings', 'snapshot', 'toolFiles', 'update', 'version']);
   assert.equal(state.platform, process.platform);
   assert.equal(state.displays.length, 1);
   assert.ok(state.anchorY > 0 && state.anchorY < w.bounds.height);
@@ -458,6 +458,8 @@ test('menu bar item, commands, sleep, notifications, external links', { skip }, 
     await until('period', () => page.evaluate(() => window.seen.settings.at(-1)?.settings.period === '7d'));
     await click('settings');
     await page.waitForFunction(() => window.seen.commands.at(-1) === 'settings');
+    assert.equal(await app.evaluate(() => globalThis.edgemeterTest.tray.menu.getMenuItemById('update')), null, 'a checkout is not updated');
+    assert.deepEqual(await page.evaluate(() => window.edge.installUpdate()), { state: 'none' });
     await click('toggle');
     assert.equal(await visible(), false);
     assert.equal(await app.evaluate(() => globalThis.edgemeterTest.tray.menu.getMenuItemById('toggle').label), 'Show sidebar');

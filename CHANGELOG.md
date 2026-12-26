@@ -13,3 +13,4 @@ The first public version.
 - Heatmaps, models and recaps
 - Quick prompt, MCP overview, and EdgeMeter as an MCP server
 - Seven colour themes
+- Updates itself: EdgeMeter looks for a new version once a day and installs it with one click

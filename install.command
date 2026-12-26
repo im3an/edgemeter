@@ -48,8 +48,11 @@ case "$chip/$kind" in
   *arm64*) fail "this download is for Apple silicon. This Mac has an Intel chip: get the x64 zip." ;;
 esac
 
-folder="/Applications"
-if [ ! -w "$folder" ]; then
+# An update names the folder the app already lies in.
+folder="${1:-/Applications}"
+if [ $# -gt 0 ]; then
+  [ -w "$folder" ] || fail "$folder cannot be written to."
+elif [ ! -w "$folder" ]; then
   folder="$HOME/Applications"
   mkdir -p "$folder" || fail "$folder cannot be created."
 fi

@@ -44,6 +44,7 @@ if (!q.has('bare')) {   // what came with 1.1; ?bare=1 is a 1.0 bridge
   edge.removeRule = async (id) => { log('removeRule', id); await wait(window.t.delay); if (window.t.ruleResult) return window.t.ruleResult; window.t.rules = window.t.rules.filter((r) => r.id !== id); return { ok: true, message: '', rules: window.t.rules }; };
   edge.getProjects = async () => ({ enabled: state.settings.projects, since: null, kept: window.t.kept, projects: [] });
   edge.clearProjects = async () => { log('clearProjects'); await wait(window.t.delay); return window.t.clearResult ?? { ok: true, message: '' }; };
+  edge.installUpdate = async () => { log('installUpdate'); };
   edge.setHotkeySuspended = (on) => { log('suspend', on); };
 }
 const rule = (id, text, where = 'edgemeter') => ({ id, tool: 'claude-code', text, where, file: '.claude/settings.local.json', at: Date.now() });

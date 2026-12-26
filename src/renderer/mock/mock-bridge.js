@@ -213,6 +213,7 @@ export function createMock({ scenario = 'demo', settings = {}, anchorY = 320, he
     since: Date.now() - 41 * 24 * HOUR,
     items: null,
     snapshot: undefined, // set from outside, used as it is
+    update: { state: 'none' },
   };
   const load = (name) => { state.items = SCENARIOS[has(name) ? name : 'demo'](Date.now()); state.snapshot = undefined; if (state.running) run(); };
 
@@ -235,6 +236,7 @@ export function createMock({ scenario = 'demo', settings = {}, anchorY = 320, he
   const settingsEvent = () => ({
     settings: structuredClone(state.settings), anchorY: state.anchorY, notch: { ...state.notch }, naturalScroll: true, permissions: structuredClone(state.permissions),
     higgsfield: { ...state.higgsfield }, mcpServer: structuredClone(state.mcpServer), promptHotkeyOk: true, boardHotkeyOk: true,
+    update: { ...state.update },
   });
   /** The past, worked out when somebody asks for it. */
   async function history() {
@@ -364,6 +366,14 @@ export function createMock({ scenario = 'demo', settings = {}, anchorY = 320, he
       emit('settings', settingsEvent());
       emitSnapshot();
       return { settings: structuredClone(state.settings), hotkeyOk: true, promptHotkeyOk: true, boardHotkeyOk: true };
+    },
+    installUpdate: async () => {
+      log('installUpdate');
+      for (const percent of [0, 18, 37, 61, 84, 100]) {
+        mock.set({ update: { ...state.update, state: percent < 100 ? 'loading' : 'installing', percent } });
+        await wait(350);
+      }
+      return { ...state.update };
     },
     refresh: async () => { const s = build(); emit('snapshot', s); return s; },
     setSecret: async (id, value) => { state.secrets[id] = value !== null; return { ok: true, message: value === null ? 'Key removed' : 'Key saved' }; },
@@ -537,11 +547,12 @@ export function createMock({ scenario = 'demo', settings = {}, anchorY = 320, he
       if (change.notch) state.notch = change.notch;
       if (change.found) state.found = change.found;
       if (change.claudeLimits) state.claudeLimits = change.claudeLimits;
+      if (change.update) state.update = change.update;
       if (change.scenario) load(change.scenario);
       if ('snapshot' in change) state.snapshot = change.snapshot;
       if (change.anchorY !== undefined) state.anchorY = change.anchorY;
       if (change.settings) state.settings = normal({ ...state.settings, ...change.settings });
-      if (change.settings || change.notch || change.anchorY !== undefined) emit('settings', settingsEvent());
+      if (change.settings || change.notch || change.update || change.anchorY !== undefined) emit('settings', settingsEvent());
       if (change.scenario || change.settings || 'snapshot' in change) emitSnapshot();
     },
     /** 'demo' (six), 'many' (forty), 'empty': these projects, switched on. 'off': switched off. `running`: with the sessions of the demo in the rings. */

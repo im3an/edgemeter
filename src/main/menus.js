@@ -81,6 +81,17 @@ export function trayTooltip(snapshot) {
   return `EdgeMeter: ${[...limits, spent].join(' · ')}${demo}`;
 }
 
+/** The first lines of the menu while there is a new version. */
+function updateItems(update, actions) {
+  if (!update || update.state === 'none') return [];
+  const busy = { loading: `Downloading the update… ${update.percent}%`, installing: 'Installing the update…' }[update.state];
+  return [
+    { id: 'update', label: busy ?? (update.self ? `Update to ${update.version}` : `Get version ${update.version}…`), enabled: !busy, click: actions.update },
+    { id: 'whatsnew', label: `What is new in ${update.version}…`, click: actions.whatsNew },
+    { type: 'separator' },
+  ];
+}
+
 /** getState: () => { visible, period, launchAtLogin, loginSupported, snapshot, theme, promptHotkey, projects, boardHotkey }. Returns { update, destroy }. */
 export function createTray({ getState, actions }) {
   let picture;
@@ -102,10 +113,11 @@ export function createTray({ getState, actions }) {
     if (tip !== tooltip) tray.setToolTip((tooltip = tip));
     // Replacing a menu while it is open would close it under the pointer; menu-will-close catches up.
     const forecast = forecastLine(s.snapshot);
-    const sig = JSON.stringify([s.visible, s.period, s.launchAtLogin, s.loginSupported, s.promptHotkey, s.projects, s.boardHotkey, forecast]);
+    const sig = JSON.stringify([s.visible, s.period, s.launchAtLogin, s.loginSupported, s.promptHotkey, s.projects, s.boardHotkey, forecast, s.update]);
     if (open || sig === signature) return;
     signature = sig;
     const menu = Menu.buildFromTemplate([
+      ...updateItems(s.update, actions),
       ...(forecast ? [{ id: 'forecast', label: forecast, enabled: false }, { type: 'separator' }] : []),
       { id: 'toggle', label: s.visible ? 'Hide sidebar' : 'Show sidebar', click: actions.toggleVisible },
       {

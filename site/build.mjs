@@ -9,15 +9,17 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist/site');
 const at = (...p) => path.join(root, ...p);
-const { version, repository, homepage } = JSON.parse(readFileSync(at('package.json'), 'utf8'));
+const { version, repository, homepage, funding } = JSON.parse(readFileSync(at('package.json'), 'utf8'));
 const repo = repository.url.replace(/^git\+|\.git$/g, '');
 const file = (arch) => `${repo}/releases/download/v${version}/EdgeMeter-${version}-${arch}.zip`;
-const values = { version, repo, site: homepage, arm64: file('arm64'), x64: file('x64'), arm64size: '120 MB', x64size: '126 MB' };
+const values = { version, repo, site: homepage, arm64: file('arm64'), x64: file('x64'), arm64size: '120 MB', x64size: '126 MB', coffee: funding?.url };
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(path.join(out, 'demo'), { recursive: true });
 
-const page = readFileSync(at('site/index.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, key) => {
+// Without "funding" in package.json there is no coffee on the page.
+const source = readFileSync(at('site/index.html'), 'utf8').replace(/<!-- coffee -->([^]*?)<!-- \/coffee -->/g, funding ? '$1' : '');
+const page = source.replace(/\{\{(\w+)\}\}/g, (_, key) => {
   if (!values[key]) throw new Error(`site/index.html: unknown value ${key}`);
   return values[key];
 });

@@ -21,9 +21,10 @@ EdgeMeter contacts these hosts and no others:
 |---|---|---|
 | `raw.githubusercontent.com` | price table of the [LiteLLM](https://github.com/BerriAI/litellm) project | about once a day |
 | `www.ecb.europa.eu` | exchange rates of the European Central Bank | about once a day |
+| `api.github.com`, `github.com` and `release-assets.githubusercontent.com` | [a new version of EdgeMeter](guide.md#updates) | once a day; the file only when you click *Update*. Can be switched off |
 | `api.anthropic.com`, `api.openai.com`, `openrouter.ai` | your costs | only if you enable that provider |
 | `mcp.higgsfield.ai`, `higgsfield.ai` and the servers its finished files lie on | credits, jobs, results | only after you sign in there |
 | the host of your custom feed | your feed | only if you add one |
 
-The first two are plain downloads that contain nothing about you. Without a network, the prices and rates that come with
+The first three are plain downloads that contain nothing about you. Without a network, the prices and rates that come with
 the app are used.

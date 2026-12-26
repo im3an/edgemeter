@@ -18,7 +18,7 @@ export const SWATCHES = [
 /** What "Restore defaults" sets back. Providers, prices, currency and usage data are not a matter of taste and stay. */
 const RESTORED = [
   'theme', 'place', 'edge', 'offsetY', 'displayId', 'notchWidth', 'collapse', 'ringLabel', 'period', 'click', 'gestures', 'codeStates',
-  'hotkey', 'promptHotkey', 'boardHotkey', 'launchAtLogin', 'notifications', 'warnAt', 'recap',
+  'hotkey', 'promptHotkey', 'boardHotkey', 'launchAtLogin', 'notifications', 'updates', 'warnAt', 'recap',
 ];
 /** The one line on what is kept of projects. Said wherever they can be switched on. */
 export const PROJECTS_KEPT = 'Kept, only on this Mac: folders, and tokens per day, tool and model, plus the names, colours and budgets you set. Never session titles or prompts.';
@@ -450,6 +450,7 @@ export function mountSettings(root, {
   let displays = [];
   let platform = 'darwin';
   let version = '';
+  let newer = { state: 'none' }; // a new version of EdgeMeter
   let hotkeyOk = true;
   let promptHotkeyOk = true;
   let boardHotkeyOk = true;
@@ -983,9 +984,37 @@ export function mountSettings(root, {
     const text = h('p', { class: 'st-explain' });
     bind(() => setText(text, explain(draft)));
     panels.sidebar.replaceChildren(
-      place.el, colours, rings.el, mode.el, period.el, text,
+      updateRow(), place.el, colours, rings.el, mode.el, period.el, text,
       h('div', { class: 'st-sections' }, buildProviders().el, buildPermissions().el, 'projects' in draft && buildProjects().el, mcpRow(), buildBehaviour().el),
     );
+  }
+
+  /* ---------- a new version */
+
+  function updateRow() {
+    const title = h('b');
+    const says = h('span', { class: 'st-hint', role: 'status' });
+    const news = h('button', { type: 'button', class: 'st-link', text: 'What is new', onclick: () => edge.openExternal(newer.page) });
+    const go = h('button', {
+      type: 'button', class: 'st-pill', text: 'Update', onclick: () => {
+        // The app is closed for a moment: what is typed here would be lost.
+        if (isDirty()) { setText(says, 'Save or undo your changes first.'); return; }
+        edge.installUpdate();
+      },
+    });
+    const el = h('div', { class: 'st-update' }, h('div', {}, title, says, news), go);
+    bind(() => {
+      const { state, percent = 0 } = newer;
+      const busy = state === 'loading' || state === 'installing';
+      el.hidden = state === 'none' || typeof edge.installUpdate !== 'function';
+      if (el.hidden) return;
+      setText(title, `EdgeMeter ${newer.version} is ready`);
+      setText(says, state === 'failed' ? newer.message : state === 'installing' ? 'EdgeMeter closes and opens again by itself.' : newer.self === false ? 'This copy cannot replace itself. Download it and run install.command.' : 'Your settings stay.');
+      setText(go, state === 'loading' ? `${percent}%` : state === 'installing' ? 'Installing…' : state === 'failed' ? 'Try again' : newer.self === false ? 'Download' : 'Update');
+      go.disabled = busy;
+      el.style.setProperty('--done', busy ? String(percent / 100) : '0');
+    });
+    return el;
   }
 
   /* ---------- projects */
@@ -1865,6 +1894,7 @@ export function mountSettings(root, {
         hotkeyRow('hotkey', 'Shortcut', () => hotkeyOk),
         'promptHotkey' in draft && hotkeyRow('promptHotkey', 'Quick prompt shortcut', () => promptHotkeyOk),
         flip('Notifications', () => draft.notifications, (v) => { draft.notifications = v; }),
+        'updates' in draft && flip('Look for updates once a day', () => draft.updates, (v) => { draft.updates = v; }),
         warn.el, currency, fx.el,
         h('div', { class: 'st-row-main st-quit' }, versionText, h('button', { type: 'button', class: 'st-link quiet', text: 'Restore defaults', onclick: restore }), quit),
       ];
@@ -2285,6 +2315,7 @@ export function mountSettings(root, {
     if (state.displays) displays = state.displays;
     if (state.platform) platform = state.platform;
     if (state.version) version = state.version;
+    if (state.update) newer = state.update;
     if (state.hotkeyOk !== undefined) hotkeyOk = state.hotkeyOk;
     if (state.promptHotkeyOk !== undefined) promptHotkeyOk = state.promptHotkeyOk;
     if (state.boardHotkeyOk !== undefined) boardHotkeyOk = state.boardHotkeyOk;
@@ -2343,6 +2374,7 @@ export function mountSettings(root, {
     // The status changes by itself too, for example once Codex trusts the hook. Empty: not read yet, says nothing.
     if (Object.keys(payload?.permissions ?? {}).length) permissions = payload.permissions;
     if (payload?.toolFiles) toolFiles = payload.toolFiles;
+    if (payload?.update) newer = payload.update;
     draft = rebase(base, draft, incoming);
     base = incoming;
     if (isOpen) sync();

@@ -66,6 +66,7 @@ contextBridge.exposeInMainWorld('edge', {
   setKeyboard: (value) => ipcRenderer.send('edge:keyboard', Boolean(value)),
   drag: (phase, screenY) => ipcRenderer.send('edge:drag', phase, screenY),
   openExternal: (url) => ipcRenderer.send('edge:open-external', url),
+  installUpdate: () => ipcRenderer.invoke('edge:install-update'),
   quit: () => ipcRenderer.send('edge:quit'),
   onSnapshot: subscribe('edge:snapshot'),
   onSettings: subscribe('edge:settings'),
