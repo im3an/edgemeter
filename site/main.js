@@ -53,17 +53,20 @@ const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 let run = 0; // a new number stops what the last step began
 let next = 0;
 let used = false; // somebody has touched it
+let asking = false; // the request of the second step is on screen
 
 function show(i) {
   const mine = (run += 1);
   const [, says, act] = STEPS[i];
   next = (i + 1) % STEPS.length;
+  asking = false;
   mock.withdraw();
   mock.set({ settings: { theme: { name: 'original', accent: null, code: true } } });
   $('says').textContent = says;
   $('tap').classList.toggle('on', i === 0 && !used); // the other steps need its place
   [...$('steps').querySelectorAll('button')].forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
   act(mine);
+  asking = i === 1;
   return mine;
 }
 
@@ -101,6 +104,12 @@ const all = document.createElement('a');
 all.href = 'demo/';
 all.textContent = 'Full demo';
 $('steps').append(all);
+
+edge.onRequests((list) => {
+  if (!asking || list.length) return;
+  asking = false;
+  $('says').textContent = `Answered. This small bump is all you see the rest of the time. ${matchMedia('(hover: hover)').matches ? 'Point at it' : 'Tap it'} to open it again.`;
+});
 
 function touched() {
   stopTour();
