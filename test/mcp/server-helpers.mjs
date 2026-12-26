@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createMcpServer } from '../../src/mcp/server.js';
 import { codexEntry } from '../../src/mcp/server-entries.js';
+import { MAX_MESSAGE } from '../../src/mcp/server-script.js';
 
 export const NOW = new Date(2026, 11, 26, 13, 30).getTime();
 export const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -85,7 +86,8 @@ export function request(socketPath, { method = 'POST', url = '/v1/call', headers
       res.on('data', (d) => { text += d; });
       res.on('end', () => resolve({ status: res.statusCode, text }));
     });
-    req.on('error', reject);
+    // The app hangs up as soon as a message is too long. macOS then reports the broken pipe before the answer.
+    req.on('error', (error) => (body.length > MAX_MESSAGE && ['EPIPE', 'ECONNRESET'].includes(error.code) ? resolve({ status: 413, text: '' }) : reject(error)));
     req.end(body);
   });
 }

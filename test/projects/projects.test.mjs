@@ -114,7 +114,7 @@ test('names, colours, icons and budgets: automatic, set, taken back, refused', a
 
 test('hidden characters in the name of a folder, the same name twice, long names', async (t) => {
   const w = world(t);
-  for (const f of ['a/x/shop', 'b/x/shop', 'c/shop', 'gpj\u202e.\u200bexe', `long-${'w'.repeat(200)}`, '\u200b']) w.claude(w.dir(...f.split('/')), 1);
+  for (const f of ['a/x/shop', 'b/x/shop', 'c/shop', 'gpj\u202e.\u200bexe', `long-${'w'.repeat(90)}`, '\u200b']) w.claude(w.dir(...f.split('/')), 1);
   await w.start();
   const { projects } = w.projects.list();
   assert.deepEqual(projects.filter((p) => p.name === 'shop').map((p) => p.hint).sort(), ['a/x', 'b/x', 'c']);

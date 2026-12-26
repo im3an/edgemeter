@@ -217,7 +217,7 @@ test('"always": the rule first, then this request; and each failure says what ha
     return { log, h, r: await until(() => app.list()[0], 'request') };
   };
   let { log, h, r } = await ask('npm test');
-  assert.deepEqual(r.rule, { text: 'npm test', where: 'shop', file: path.join(folder, '.claude/settings.local.json').replace(home, '~') });
+  assert.deepEqual(r.rule, { text: 'npm test', where: 'shop', file: file.startsWith(home) ? `~${file.slice(home.length)}` : file });
   assert.equal(fs.existsSync(file), false, 'offering changes nothing');
   let answer = app.answer(r.id, 'always');
   assert.match(fs.readFileSync(file, 'utf8'), /Bash\(npm test\)/, 'before the answer');
