@@ -4,9 +4,9 @@
 
 # EdgeMeter
 
-**Your AI budget on the edge of your Mac's screen.**
+### See what is left of your Claude Code, Codex and Gemini CLI budget, on the edge of your Mac's screen
 
-[Website](https://im3an.github.io/edgemeter/) · [Download the beta](https://github.com/im3an/edgemeter/releases) · [Guide](docs/guide.md)
+**[Download for Mac](https://im3an.github.io/edgemeter/#download)** · [Try it in your browser](https://im3an.github.io/edgemeter/) · [How to install](#install) · [Guide](docs/guide.md)
 
 [![Tests](https://github.com/im3an/edgemeter/actions/workflows/test.yml/badge.svg)](https://github.com/im3an/edgemeter/actions/workflows/test.yml)
 [![Downloads](https://img.shields.io/github/downloads/im3an/edgemeter/total?color=4ff0b7&label=downloads)](https://github.com/im3an/edgemeter/releases)
@@ -21,16 +21,21 @@
 </picture>
 </a>
 
-**[Try it in your browser](https://im3an.github.io/edgemeter/)**, nothing to install
-
 </div>
 
-EdgeMeter is a small black bump on the edge of your screen. Move the pointer to it and a rail flows out, with one ring for each of your AI tools:
-how much of the budget or plan limit is used, what is left, and which session is waiting for you.
+You find out that a plan limit is used up when the session stops. You find out that Claude Code has been waiting for a yes when you come back from another window.
 
-It reads the logs that Claude Code, Codex and Gemini CLI already write to disk. No account, no telemetry, no runtime dependencies besides Electron.
+EdgeMeter shows both at the edge of your screen. Most of the time it is a small black bump. Move the pointer to it and a rail flows out, with one ring for each of your AI tools.
+
+- **What is left:** money, tokens or plan limits, and a forecast when a limit would run out early
+- **Who needs you:** a notification when a session waits, and permission requests you can answer right there
+- **What each project is doing:** working, waiting or finished, and what it cost
+- **Private:** it reads the logs your tools already write on your Mac. No account, no telemetry.
+
+Free and open source.
 
 > **This is a beta.** Automated tests check every version, but it has not run on many different Macs yet. [Tell us](https://github.com/im3an/edgemeter/issues) what you find.
+> If EdgeMeter is useful to you, a star helps others find it.
 
 ## What it does
 
