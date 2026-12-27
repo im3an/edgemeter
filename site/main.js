@@ -1,5 +1,6 @@
 // The real sidebar (src/renderer) on the first screen of the website, with sample data in place of the Mac.
 import './downloads.js';
+import './mode.js';
 import { createFloatLayer } from '../src/renderer/surfaces/float.js';
 import { createHost } from '../src/renderer/surfaces/host.js';
 import { createNotch } from '../src/renderer/surfaces/notch.js';
@@ -13,6 +14,9 @@ import { mountPrompt } from '../src/renderer/panels/prompt.js';
 import { mountRequests } from '../src/renderer/panels/requests.js';
 import { mountSettings } from '../src/renderer/panels/settings.js';
 import { mountWelcome } from '../src/renderer/panels/welcome.js';
+import { createWallpaper } from './wallpaper.js';
+
+createWallpaper(document.getElementById('wall'), () => document.documentElement.dataset.theme === 'light');
 
 const stage = document.getElementById('stage');
 const anchor = () => Math.round(stage.clientHeight * 0.44);

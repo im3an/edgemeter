@@ -19,7 +19,9 @@ mkdirSync(path.join(out, 'demo'), { recursive: true });
 
 // Without "funding" in package.json there is no coffee on the page.
 const source = readFileSync(at('site/index.html'), 'utf8').replace(/<!-- coffee -->([^]*?)<!-- \/coffee -->/g, funding ? '$1' : '');
-const page = source.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+// Every picture of the app twice: on the dark and on the light wallpaper.
+const twice = source.replace(/<img src="images\/(\w+)\.jpg"([^>]*)>/g, '<img class="by-night" src="images/$1.jpg"$2><img class="by-day" src="images/$1-light.jpg"$2>');
+const page = twice.replace(/\{\{(\w+)\}\}/g, (_, key) => {
   if (!values[key]) throw new Error(`site/index.html: unknown value ${key}`);
   return values[key];
 });
@@ -31,7 +33,7 @@ const [cmd, ...args] = process.env.ESBUILD ? [process.env.ESBUILD] : ['npx', '--
 execFileSync(cmd, [...args, at('site/main.js'), '--bundle', '--minify', '--format=esm', '--target=safari16', `--outfile=${path.join(out, 'main.js')}`, '--log-level=warning'], { stdio: 'inherit' });
 
 copyFileSync(at('site/style.css'), path.join(out, 'style.css'));
-copyFileSync(at('preview/wall.jpg'), path.join(out, 'wall.jpg'));
+for (const name of ['wall.jpg', 'wall-light.jpg']) copyFileSync(at('preview', name), path.join(out, name));
 copyFileSync(at('assets/icon.svg'), path.join(out, 'icon.svg'));
 cpSync(at('docs/images'), path.join(out, 'images'), { recursive: true });
 writeFileSync(path.join(out, '.nojekyll'), ''); // GitHub Pages: serve the files as they are

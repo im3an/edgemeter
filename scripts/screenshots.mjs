@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Takes the pictures in docs/images from the preview page, so that they always show the real interface.
 //   node preview/build.mjs && node scripts/screenshots.mjs [name ...]
+// The pictures of the website are taken on the light wallpaper too: name-light.
 // Needs Playwright with Chromium. Everything in the pictures is sample data.
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -32,10 +33,12 @@ const SHOTS = {
 };
 
 mkdirSync(out, { recursive: true });
+const LIGHT = ['sessions', 'permission', 'board', 'insights', 'notch'];
+const all = [...Object.entries(SHOTS).map(([name, shot]) => [name, shot, 'dark']), ...LIGHT.map((name) => [`${name}-light`, SHOTS[name], 'light'])];
 const wanted = process.argv.slice(2);
 const browser = await chromium.launch();
-await Promise.all(Object.entries(SHOTS).filter(([name]) => !wanted.length || wanted.includes(name)).map(async ([name, [presses, clip, wait]]) => {
-  const tab = await browser.newPage({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2, locale: 'en-GB' });
+await Promise.all(all.filter(([name]) => !wanted.length || wanted.includes(name)).map(async ([name, [presses, clip, wait], colorScheme]) => {
+  const tab = await browser.newPage({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2, locale: 'en-GB', colorScheme });
   tab.on('pageerror', (error) => { console.error(`${name}: ${error.message}`); process.exitCode = 1; });
   await tab.goto(page);
   // Only the desktop: the controls of the preview are pressed, not shown.

@@ -30,4 +30,4 @@ One topic per pull request, with a test if behaviour changes.
 3. Every installed EdgeMeter finds the new version within a day and offers it. Before it is published, the workflow lets an older version update itself to it on a real Mac.
 4. The website takes its download links from the version in `package.json` and updates itself with the next push. The number of downloads and the newest files come from GitHub while somebody looks at the page.
 
-`node scripts/screenshots.mjs` and `node scripts/tour.mjs` take the pictures in `docs/images` again.
+`node scripts/walls.mjs` takes the still pictures of the wallpaper, `node scripts/screenshots.mjs` and `node scripts/tour.mjs` the ones in `docs/images`.

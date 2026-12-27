@@ -25,7 +25,7 @@ await new Promise((r) => { server.once('listening', r); });
 const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
 const open = async (options, css) => {
-  const page = await browser.newPage(options);
+  const page = await browser.newPage({ colorScheme: 'dark', ...options });
   await page.route('https://api.github.com/**', (r) => r.abort());
   await page.goto(url);
   await page.addStyleTag({ content: css });
@@ -41,9 +41,9 @@ async function social() {
 
 async function film() {
   const size = { width: 860, height: 640 };
-  // Only the app and the line that explains the step.
+  // On the still wallpaper: drifting folds would make the film ten times as big. Only the app and the line that explains the step.
   const page = await open({ viewport: size, deviceScaleFactor: 1 },
-    `.menubar,.pitch,.steps,.tap,main>:not(.hero),footer{display:none!important}.hero{display:block!important;height:${size.height}px!important;min-height:0!important}
+    `.wall,.menubar,.pitch,.steps,.tap,main>:not(.hero),footer{display:none!important}.hero{display:block!important;height:${size.height}px!important;min-height:0!important}
      .try{position:absolute!important;left:44px!important;bottom:auto!important;top:240px;width:320px!important;padding:0!important}.try p{font-size:27px!important;line-height:1.3;font-weight:600;letter-spacing:-.015em}
      .screen{position:absolute!important;inset:0 0 0 auto!important;width:480px!important;height:auto!important}`);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edgemeter-tour-'));
