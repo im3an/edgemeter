@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node site/build.mjs -> dist/site: the website, with the live sidebar on its first screen and the full demo in demo/.
+// node site/build.mjs -> dist/site: the website, with the live sidebar on it.
 // Set ESBUILD to a local esbuild, otherwise npx fetches one.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ const file = (arch) => `${repo}/releases/download/v${version}/EdgeMeter-${versio
 const values = { version, repo, site: homepage, arm64: file('arm64'), x64: file('x64'), arm64size: '120 MB', x64size: '126 MB', coffee: funding?.url };
 
 rmSync(out, { recursive: true, force: true });
-mkdirSync(path.join(out, 'demo'), { recursive: true });
+mkdirSync(out, { recursive: true });
 
 // Without "funding" in package.json there is no coffee on the page.
 const source = readFileSync(at('site/index.html'), 'utf8').replace(/<!-- coffee -->([^]*?)<!-- \/coffee -->/g, funding ? '$1' : '');
@@ -31,11 +31,10 @@ const [cmd, ...args] = process.env.ESBUILD ? [process.env.ESBUILD] : ['npx', '--
 execFileSync(cmd, [...args, at('site/main.js'), '--bundle', '--minify', '--format=esm', '--target=safari16', `--outfile=${path.join(out, 'main.js')}`, '--log-level=warning'], { stdio: 'inherit' });
 
 copyFileSync(at('site/style.css'), path.join(out, 'style.css'));
-copyFileSync(at('preview/wall.jpg'), path.join(out, 'wall.jpg'));
+for (const name of ['wall.jpg', 'wall-dark.jpg', 'grain.png']) copyFileSync(at('site', name), path.join(out, name));
 copyFileSync(at('assets/icon.svg'), path.join(out, 'icon.svg'));
+cpSync(at('site/install'), path.join(out, 'install'), { recursive: true });
 cpSync(at('docs/images'), path.join(out, 'images'), { recursive: true });
 writeFileSync(path.join(out, '.nojekyll'), ''); // GitHub Pages: serve the files as they are
 
-execFileSync(process.execPath, [at('preview/build.mjs')], { stdio: 'inherit' });
-copyFileSync(at('dist/preview/index.html'), path.join(out, 'demo/index.html'));
 console.log(`dist/site, EdgeMeter ${version}`);

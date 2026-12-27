@@ -6,7 +6,7 @@
 
 **Your AI budget on the edge of your Mac's screen.**
 
-[Website](https://im3an.github.io/edgemeter/) · [Download the beta](https://github.com/im3an/edgemeter/releases) · [Live demo](https://im3an.github.io/edgemeter/demo/) · [Guide](docs/guide.md)
+[Website](https://im3an.github.io/edgemeter/) · [Download the beta](https://github.com/im3an/edgemeter/releases) · [Guide](docs/guide.md)
 
 [![Tests](https://github.com/im3an/edgemeter/actions/workflows/test.yml/badge.svg)](https://github.com/im3an/edgemeter/actions/workflows/test.yml)
 [![Downloads](https://img.shields.io/github/downloads/im3an/edgemeter/total?color=4ff0b7&label=downloads)](https://github.com/im3an/edgemeter/releases)

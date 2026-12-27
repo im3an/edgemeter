@@ -1,10 +1,12 @@
-// The real sidebar (src/renderer) on the first screen of the website, with sample data in place of the Mac.
+// The real sidebar (src/renderer), fixed on the website while the text scrolls past, with sample data in place of the Mac.
 import './downloads.js';
+import './theme.js';
 import { createFloatLayer } from '../src/renderer/surfaces/float.js';
 import { createHost } from '../src/renderer/surfaces/host.js';
 import { createNotch } from '../src/renderer/surfaces/notch.js';
 import { createSidebar } from '../src/renderer/surfaces/sidebar.js';
 import { createMock } from '../src/renderer/mock/mock-bridge.js';
+import { createOrb } from '../src/renderer/parts/orb.js';
 import { mountBoard } from '../src/renderer/panels/board.js';
 import { mountInsights } from '../src/renderer/panels/insights.js';
 import { mountMcp } from '../src/renderer/panels/mcp.js';
@@ -15,9 +17,21 @@ import { mountSettings } from '../src/renderer/panels/settings.js';
 import { mountWelcome } from '../src/renderer/panels/welcome.js';
 
 const stage = document.getElementById('stage');
+
+// On a Mac the sidebar closes when the pointer leaves it or another window is clicked. Here the text decides what is open, so
+// it does not hear of either. These come before the listeners of the sidebar, which are added when it starts.
+const open = () => (stage.dataset.mode ?? 'dot') !== 'dot';
+const onApp = ({ target }) => target instanceof Element && target !== stage && Boolean(target.closest('#screen')) && target.id !== 'screen' && target.id !== 'tap';
+const keep = (event) => { if (open()) event.stopImmediatePropagation(); };
+addEventListener('mousemove', (event) => { if (!event.buttons && !onApp(event)) keep(event); }, true);
+addEventListener('mouseout', (event) => { if (!event.relatedTarget && !event.buttons) keep(event); }, true);
+document.addEventListener('mouseleave', (event) => { if (!event.buttons) keep(event); }, true);
+addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse' && !onApp(event)) keep(event); }, true);
+addEventListener('blur', (event) => { if (event.target === window) keep(event); }, true);
+
 const anchor = () => Math.round(stage.clientHeight * 0.44);
-const { edge, mock } = createMock({ scenario: 'demo', settings: { edge: 'right', click: 'pin' }, anchorY: anchor() });
-createFloatLayer({ root: document.querySelector('.screen'), edge, insets: { top: 0, bottom: 0 }, onOpen() { app.command('open'); return true; } });
+const { edge, mock } = createMock({ scenario: 'demo', projects: 'demo', settings: { edge: 'right', click: 'pin' }, anchorY: anchor() });
+createFloatLayer({ root: document.getElementById('screen'), edge, insets: { top: 0, bottom: 0 }, onOpen() { app.command('open'); return true; } });
 const app = createHost({
   stage,
   edge,
@@ -28,100 +42,118 @@ const app = createHost({
   },
 });
 
-// The tour: one step after the other until somebody touches the app or a button.
-const STEP = 6500;
-const STEPS = [
-  ['Rings', 'One ring for each tool. Point at one to see what is spent and what is left.', () => app.goto('card:1')],
-  ['Permission', 'Claude wants to change a file. Read it, then press Allow or Deny.', async () => { await app.goto('dot'); mock.request('edit'); }],
-  ['Projects', 'Every project, and first of all the one that waits for you.', async (mine) => {
-    mock.projects('demo', { running: true });
-    await wait(260); // the rings get their sessions first
-    if (mine === run) await app.goto('board');
-  }],
-  ['Insights', 'A year of usage at a glance, and the hours you really work.', () => app.goto('insights:heatmap')],
-  ['Colours', 'Seven colour themes, or a colour of your own.', async (mine) => {
-    await app.goto('settings');
-    for (const name of ['neon', 'sunset', 'ocean', 'original']) {
-      await wait(1150);
-      if (mine !== run) return;
-      mock.set({ settings: { theme: { name, accent: null, code: true } } });
-    }
-  }],
-];
+// The text is in charge: each part of it (data-beat) has a state of the app. `steps` divides a part further, so that the app
+// also moves while one text goes by. `enter` comes first, then `step` with the number of the step.
+const THEMES = ['original', 'neon', 'sunset', 'ocean'];
+const BEATS = {
+  start: { enter: () => app.goto('card:1') },
+  rings: { steps: 3, step: (n) => app.goto(`card:${n}`) },
+  permission: { enter() { mock.request('edit'); asking = true; return app.goto('request'); } },
+  projects: { enter: () => app.goto('board') },
+  project: { enter: async () => app.goto(`project:${(await edge.getProjects()).projects.find((p) => p.name === 'edgemeter').id}`) },
+  insights: { enter: () => app.goto('insights:heatmap') },
+  colours: { steps: THEMES.length, enter: () => app.goto('settings'), step: (n) => theme(THEMES[n]) },
+  notch: { place: 'notch', enter: () => app.goto('card:1') },
+  sheet: { enter: () => app.goto('dot') }, // it covers the app
+  end: { enter: () => app.goto('rail') },
+};
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
-let run = 0; // a new number stops what the last step began
-let next = 0;
+const beats = [...document.querySelectorAll('[data-beat]')];
+const hover = matchMedia('(hover: hover)').matches;
+let run = 0; // a new number stops what the last part began
+let beat = null; // the part that is shown, and its step
+let step = 0;
+let ready = false;
 let used = false; // somebody has touched it
-let asking = false; // the request of the second step is on screen
+let asking = false; // the request is on screen
 
-function show(i) {
+function theme(name) {
+  mock.set({ settings: { theme: { name, accent: null, code: true } } });
+}
+
+/** To the edge or into the notch: it closes, moves while it is small, and opens again. */
+async function move(place, still) {
+  if (($('screen').dataset.place ?? 'edge') === place) return;
+  await app.goto('dot');
+  await wait(240);
+  if (!still()) return;
+  $('screen').dataset.place = place;
+  mock.set({ settings: { place } });
+  await wait(60);
+}
+
+async function show(name, n) {
+  const { place = 'edge', enter, step: go } = BEATS[name];
+  const fresh = name !== beat;
   const mine = (run += 1);
-  const [, says, act] = STEPS[i];
-  next = (i + 1) % STEPS.length;
-  asking = false;
-  mock.withdraw();
-  mock.set({ settings: { theme: { name: 'original', accent: null, code: true } } });
-  $('says').textContent = says;
-  $('tap').classList.toggle('on', i === 0 && !used); // the other steps need its place
-  [...$('steps').querySelectorAll('button')].forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
-  act(mine);
-  asking = i === 1;
-  return mine;
-}
-
-const touring = () => $('try').classList.contains('touring');
-function stopTour() {
-  if (!touring()) return;
-  $('try').classList.remove('touring');
-  run += 1;
-}
-async function tour() {
-  $('try').style.setProperty('--step', `${STEP}ms`);
-  $('try').classList.add('touring');
-  for (let n = 0; n < STEPS.length + 1 && touring(); n += 1) {
-    const mine = show(next);
-    await wait(STEP);
-    while (touring() && (document.hidden || !seen)) await wait(500); // nobody is looking
-    if (mine !== run) return;
+  const still = () => mine === run;
+  beat = name;
+  step = n;
+  if (fresh) {
+    asking = false;
+    mock.withdraw();
+    if (name !== 'colours') theme('original');
+    $('answer').textContent = name === 'permission' ? 'Try it: press Allow or Deny.' : '';
+    $('tap').classList.toggle('on', name === 'start' && !used); // the other parts need its place
+    await move(place, still);
+    if (still()) await enter?.(still);
   }
-  stopTour();
+  if (still()) await go?.(n);
 }
-let seen = true;
-new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }, { threshold: 0.3 }).observe(stage);
 
-STEPS.forEach(([label], i) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = label;
-  button.setAttribute('aria-pressed', 'false');
-  // The sidebar closes when something outside of it is pressed. These buttons do not count.
-  for (const type of ['pointerdown', 'pointerup']) button.addEventListener(type, (event) => event.stopPropagation());
-  button.addEventListener('click', (event) => { event.stopPropagation(); touched(); show(i); });
-  $('steps').append(button);
-});
-const all = document.createElement('a');
-all.href = 'demo/';
-all.textContent = 'Full demo';
-$('steps').append(all);
+/** The part that is coming in, and how far it has gone by. It counts shortly before its heading can be seen: the app moves at
+    its own calm pace, and is there when the text is. */
+function where() {
+  const line = innerHeight * (innerWidth > 820 ? 0.76 : 0.92);
+  const part = beats.findLast((b) => b.getBoundingClientRect().top <= line) ?? beats[0];
+  const { top, height } = part.getBoundingClientRect();
+  const { steps = 1 } = BEATS[part.dataset.beat];
+  return [part.dataset.beat, Math.max(0, Math.min(steps - 1, Math.floor(((line - top) / height) * steps)))];
+}
+
+const REST = 90;
+let last = 0;
+let timer = 0;
+/** At once. Only whoever races past several parts gets them no faster than one in REST ms. */
+function follow() {
+  const [name, n] = where();
+  for (const b of beats) b.classList.toggle('on', b.dataset.beat === name);
+  if (!ready || (name === beat && n === step)) return;
+  clearTimeout(timer);
+  const left = REST - (performance.now() - last);
+  if (left > 0) { timer = setTimeout(follow, left); return; }
+  last = performance.now();
+  show(name, n);
+}
+
+const ORBS = { working: '#6cb6ff', waiting: '#ffb340', done: '#57e39b' };
+for (const li of $('orbs').children) li.prepend(createOrb({ size: innerWidth > 820 ? 92 : 68, color: ORBS[li.dataset.state], key: `page|${li.dataset.state}`, state: li.dataset.state }));
 
 edge.onRequests((list) => {
   if (!asking || list.length) return;
   asking = false;
-  $('says').textContent = `Answered. This small bump is all you see the rest of the time. ${matchMedia('(hover: hover)').matches ? 'Point at it' : 'Tap it'} to open it again.`;
+  const mine = run;
+  setTimeout(() => { if (mine === run) app.goto('dot'); }, 900); // long enough to see the answer arrive
+  $('answer').textContent = `Answered. This small bump is all you see the rest of the time. ${hover ? 'Point at it' : 'Tap it'} to open it again.`;
 });
 
 function touched() {
-  stopTour();
   used = true;
   $('tap').classList.remove('on');
 }
+// The sidebar closes when something outside of it is pressed. This button does not count.
 for (const type of ['pointerdown', 'pointerup']) $('tap').addEventListener(type, (event) => event.stopPropagation());
-$('tap').addEventListener('click', (event) => { event.stopPropagation(); touched(); show(0); $('says').textContent = matchMedia('(hover: hover)').matches
-  ? 'It is yours now: point at the rings, click one to keep it open, or drag one onto the page.' : 'It is yours now: tap the rings, or drag one onto the page.'; });
-// Whoever takes over keeps what is on screen. Only the tour ends. The page itself lies behind the app, so ask what was hit.
+$('tap').addEventListener('click', (event) => {
+  event.stopPropagation();
+  touched();
+  app.goto('card:1');
+  $('says').textContent = hover ? 'It is yours now: point at the rings, click one to keep it open, or drag one onto the page.' : 'It is yours now: tap the rings, or drag one onto the page.';
+});
+// On a Mac two fingers on the sidebar open and close it. Here they scroll the page, also when the pointer rests on the app.
+addEventListener('wheel', (event) => { if (!event.ctrlKey && Math.abs(event.deltaY) >= Math.abs(event.deltaX)) event.stopImmediatePropagation(); }, { capture: true, passive: true });
+// Whoever takes over keeps what is on screen until the next part of the text.
 stage.addEventListener('pointerdown', (event) => { if (event.isTrusted) touched(); }, true);
-stage.addEventListener('pointerover', (event) => { if (event.isTrusted && event.pointerType === 'mouse' && touring()) stopTour(); }, true);
 
 edge.onSnapshot((snapshot) => app.setSnapshot(snapshot));
 edge.onSettings((all) => app.setSettings(all.settings, all.anchorY, all.notch, all.naturalScroll, all));
@@ -135,11 +167,11 @@ new ResizeObserver(() => {
   height = stage.clientHeight;
   mock.set({ anchorY: anchor() });
 }).observe(stage);
+follow();
 
 await app.start(await edge.getState());
 await edge.refresh();
-await wait(500);
-if (run === 0 && !touring()) {
-  // Open, so that there is something to see at once. The tour moves by itself, so not for those who asked for less motion.
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) show(0); else tour();
-}
+addEventListener('scroll', follow, { passive: true });
+addEventListener('resize', follow, { passive: true });
+ready = true;
+follow(); // open, so that there is something to see at once
