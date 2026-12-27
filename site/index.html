@@ -39,14 +39,14 @@
 <div class="story t">
   <section class="beat hero" id="top" data-beat="start">
     <h1>Your AI budget, on the edge of your screen</h1>
-    <p>EdgeMeter shows how much of your Claude Code, Codex and Gemini CLI budget is used, and tells you when a session is waiting for you. The rest of the time it is a small black bump.</p>
+    <p class="fine" id="says" aria-live="polite"></p>
+    <p>EdgeMeter is a Mac app that shows how much of your Claude Code, Codex and Gemini CLI budget is used, and tells you when a session is waiting for you. The rest of the time it is a small black bump.</p>
     <div class="get">
       <a class="button" href="{{arm64}}">Download for Apple silicon<small>M1 and later, {{arm64size}}</small></a>
       <a class="button quiet" href="{{x64}}">Download for Intel<small>{{x64size}}</small></a>
     </div>
     <p class="live" data-downloads hidden><i></i><span><b data-total></b> <span data-word>downloads</span> so far</span></p>
     <p class="fine">Free and open source. Beta {{version}}, for macOS 13 or later. <a href="#install">macOS blocks the first start, here is how to allow it.</a></p>
-    <p class="fine" id="says" aria-live="polite"></p>
   </section>
   <section class="beat" id="features" data-beat="rings">
     <h2>One ring for each tool</h2>
@@ -94,7 +94,7 @@
     </li>
     <li>
       <div class="pic"><img class="settings light" src="install/settings.webp" width="976" height="372" loading="lazy" alt="System Settings, Security: “install.command” was blocked to protect your Mac, with the button Open Anyway."><img class="settings dark" src="install/settings-dark.webp" width="976" height="372" loading="lazy" alt="System Settings, Security: “install.command” was blocked to protect your Mac, with the button Open Anyway."></div>
-      <h3>Allow it</h3><p>Open <b>System Settings &gt; Privacy &amp; Security</b>, scroll down to <b>Security</b> and click <b>Open Anyway</b> next to install.command.</p>
+      <h3>Allow it</h3><p>Open <b>System Settings &gt; Privacy &amp; Security</b>, scroll down to <b>Security</b> and click <b>Open Anyway</b> next to install.command. macOS asks once more: click <b>Open Anyway</b> again and enter your password. The button is there for about an hour after the first try.</p>
     </li>
     <li>
       <div class="pic"><img class="welcome" src="install/welcome.webp" width="680" height="928" loading="lazy" alt="Welcome to EdgeMeter: flat plan or pay per use for Claude Code and Codex."></div>

@@ -78,7 +78,6 @@ async function move(place, still) {
   await app.goto('dot');
   await wait(240);
   if (!still()) return;
-  $('screen').dataset.place = place;
   mock.set({ settings: { place } });
   await wait(60);
 }
@@ -156,7 +155,12 @@ addEventListener('wheel', (event) => { if (!event.ctrlKey && Math.abs(event.delt
 stage.addEventListener('pointerdown', (event) => { if (event.isTrusted) touched(); }, true);
 
 edge.onSnapshot((snapshot) => app.setSnapshot(snapshot));
-edge.onSettings((all) => app.setSettings(all.settings, all.anchorY, all.notch, all.naturalScroll, all));
+edge.onSettings((all) => {
+  // Also when a visitor changes it in the settings of the app.
+  $('screen').dataset.place = all.settings.place;
+  $('screen').dataset.edge = all.settings.edge;
+  app.setSettings(all.settings, all.anchorY, all.notch, all.naturalScroll, all);
+});
 edge.onRequests((list) => app.setRequests(list));
 edge.onProjects((list) => app.setProjects(list));
 edge.onCommand((command) => app.command(command));
@@ -174,4 +178,5 @@ await edge.refresh();
 addEventListener('scroll', follow, { passive: true });
 addEventListener('resize', follow, { passive: true });
 ready = true;
+document.documentElement.classList.add('running');
 follow(); // open, so that there is something to see at once
