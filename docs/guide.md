@@ -13,6 +13,7 @@ Everything EdgeMeter can do, and how to switch it off again. For the download an
   - [Higgsfield](#higgsfield)
   - [Projects](#projects)
   - [MCP servers](#mcp-servers)
+  - [When a session needs you](#when-a-session-needs-you)
   - [Limit forecast](#limit-forecast)
 - [Providers](#providers)
   - [Custom feed](#custom-feed)
@@ -136,6 +137,12 @@ Off until you switch on *Projects* in the settings. EdgeMeter then groups usage 
 *MCP servers* in the menu shows which servers each coding tool uses, what does not work, and a switch where the tool has one. It never shows arguments,
 keys or headers. **Let Claude ask EdgeMeter** adds EdgeMeter itself as a server, so that Claude Code, Codex or Gemini CLI can ask how much of your limits
 and budgets is left, what was used per model, and which models cost less. Sessions that are already running notice changes only after a restart.
+
+### When a session needs you
+
+As soon as a session of Claude Code, Codex or Gemini CLI begins to wait for an answer, macOS shows a notification and the bump opens for a few seconds and
+says which tool and project it is. Both name neither your prompt nor the question. *Notifications* in the settings switches them off. If you answer
+[permission requests](#answer-permission-requests) in EdgeMeter, their panel opens instead.
 
 ### Limit forecast
 

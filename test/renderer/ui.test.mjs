@@ -490,6 +490,34 @@ test('peek stays quiet: notifications off, rail open, changed settings, first sn
   await page.pass(300);
   assert.equal((await page.look()).mode, 'rail');
 }));
+test('peek: a session that begins to wait says so, longer than a crossed limit, and only once', { skip }, () => withPage({}, async (page) => {
+  await act(page, 'sessions', 1, 'working');
+  await page.pass(400);
+  assert.equal((await page.look()).state, 'dot');
+  await act(page, 'sessions', 1, 'waiting');
+  await page.pass(700);
+  const now = await page.look();
+  assert.deepEqual([now.state, now.peeking], ['peek', 'claude-code']);
+  assert.match(await page.locator('.peek-text').textContent(), /^Claude Code.*Needs you · edgemeter$/);
+  await page.pass(5000);
+  assert.equal((await page.look()).state, 'peek');
+  await page.pass(4600);
+  assert.equal((await page.look()).state, 'dot');
+  await page.evaluate(() => { window.edge.refresh(); });
+  await page.pass(500);
+  assert.equal((await page.look()).state, 'dot');
+}));
+
+test('peek: nothing about a waiting session with notifications or session states off', { skip }, () => withPage({}, async (page) => {
+  for (const off of [{ notifications: false }, { codeStates: false }]) {
+    await page.evaluate((x) => { window.mock.sessions(1); window.mock.set({ settings: { notifications: true, codeStates: true, ...x } }); }, off);
+    await page.pass(300);
+    await act(page, 'sessions', 1, 'waiting');
+    await page.pass(500);
+    assert.equal((await page.look()).state, 'dot');
+  }
+}));
+
 test('peek does not greet at launch', { skip }, () => withPage({ query: '&scenario=loading' }, async (page) => {
   await act(page, 'set', { scenario: 'over' });
   await page.pass(600);

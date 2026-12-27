@@ -1,7 +1,7 @@
 {
   "name": "edgemeter",
   "productName": "EdgeMeter",
-  "version": "1.9.0-beta.1",
+  "version": "1.9.0-beta.2",
   "description": "Your AI budget on the edge of your screen.",
   "type": "module",
   "main": "src/main/main.js",

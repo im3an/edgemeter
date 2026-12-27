@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0-beta.2
+
+- A notification, and a word at the edge, when a session begins to wait for you
+- Lighter: with the sidebar open and a session at work it needs less than half the processor time
+- Quicker: after a pause of the mouse the sidebar notices the pointer within 0.2 instead of 0.5 seconds
+
 ## 1.9.0-beta.1
 
 The first public version.

@@ -18,7 +18,9 @@ export const ORB_STATES = {
 };
 const NUMBERS = ['speed', 'spread', 'fill', 'light', 'size', 'pulse', 'sink', 'share'];
 const BLEND = 900;
-const FRAME = 1000 / 31; // every second frame of a 60 Hz screen
+const FRAME = 1000 / 31; // every second frame of a 60 Hz screen, every fourth of a 120 Hz one
+const SLOW = 1000 / 20; // enough while nothing but a slow glow moves
+const EARLY = 9; // the frame is asked for this long before it is due: in between the page sleeps
 const LOOK = 400; // how often it is checked whether an orb can still be seen
 
 const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -114,8 +116,9 @@ const memory = new Map(); // key -> { state, from, at, phase }: cards are built 
 let timer = 0;
 let last = 0;
 let looked = 0;
+let pace = FRAME;
 let tries = 0;
-let framed = 0; // when the last frame was, drawn or not
+let due = 0; // when the frame that was asked for last should come
 let pause = 0;
 // Scrolled away, also inside a card.
 let watcher = null;
@@ -147,15 +150,15 @@ function paint(orb, now, still) {
 function step(now) {
   timer = 0;
   // A late frame: something larger is moving, a panel opens perhaps. It comes first.
-  if (now - framed > 24 && now - framed < 400) pause = now + 90;
-  framed = now;
-  if (now - last < FRAME || (now < pause && now - last < 500)) { timer = requestAnimationFrame(step); return; }
+  if (now - due > 24 && now - due < 400) pause = now + 90;
+  if (now - last < pace - 1 || (now < pause && now - last < 500)) { ask(now < pause ? FRAME : 0); return; }
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   const check = now - looked > LOOK;
   if (check) looked = now;
   const still = calm();
   let going = false;
+  let quick = false;
   let hidden = false;
   const advanced = new Set();
   for (const orb of orbs) {
@@ -169,20 +172,29 @@ function step(now) {
     if (moving || orb.stale || orb.last) paint(orb, now, still || !moving);
     orb.last = moving; // one more picture when it has come to rest
     going ||= moving;
+    quick ||= moving && (now - m.at < BLEND || ORB_STATES[m.state].speed > 0.2);
   }
-  if (going) { tries = 0; timer = requestAnimationFrame(step); } else if (hidden && !document.hidden && tries < 6) {
+  pace = quick ? FRAME : SLOW;
+  if (going) { tries = 0; ask(pace - EARLY); } else if (hidden && !document.hidden && tries < 6) {
     // A panel that is still opening. After a while nobody is waiting any more; the next change wakes the orb.
     tries += 1;
     setTimeout(resume, 250);
   }
 }
 
+/** The next frame, not before `wait` ms from now. */
+function ask(wait) {
+  const frame = () => { due = performance.now(); timer = requestAnimationFrame(step); };
+  if (wait > 0) timer = setTimeout(frame, wait); else frame();
+}
+
 function wake() { tries = 0; resume(); }
 function resume() {
   if (timer || !orbs.size) return;
+  pace = FRAME;
   last = performance.now() - FRAME;
   looked = 0;
-  timer = requestAnimationFrame(step);
+  ask(0);
 }
 
 /** For a panel that opens or shows cards again: orbs in it that have rested go on. */

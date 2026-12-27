@@ -22,6 +22,7 @@ import { loadPart } from './parts.js';
 import { createLogin } from './login.js';
 import { NAMES as ENV_NAMES, loginShell, readShellEnv } from './shell-env.js';
 import { createTray, installApplicationMenu } from './menus.js';
+import { createAttention } from './attention.js';
 import { dueNotifications } from './notify.js';
 import { createUpdates, placeOf } from './updates.js';
 import { createOverlay, lockDown } from './overlay.js';
@@ -369,8 +370,10 @@ async function run() {
       onChange() {
         sendSnapshot();
         projects?.sessionsChanged();
+        attention.changed();
       },
     });
+    const attention = createAttention({ list: () => codeStates.list(), getSettings: () => settings, notify: (message) => notify(message) });
     const { files: at } = createConfig({ home, env });
     const usual = createConfig({ home, env: {} }).files;
     const { nice } = createClaudeSettings({ home, env });

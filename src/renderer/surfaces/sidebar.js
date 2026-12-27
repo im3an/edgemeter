@@ -31,6 +31,7 @@ const AIM_MS = 170; // heading for the card: do not switch to the ring on the wa
 const INTRO_MS = 8000;
 const DRAG_THRESHOLD = 5;
 const PEEK_MS = 4500;
+const KNOCK_MS = 9000; // a session that waits: long enough to be seen from the corner of an eye
 const LINGER_MS = 2200; // after the welcome panel: long enough to see the rings arrive
 const HELLO_MS = 750; // first start: the dot alone, before it opens
 const CALL_MS = 480; // a ring calls before the rail turns into its question
@@ -656,6 +657,7 @@ export function createSidebar({ stage, edge, loadSettings, loadWelcome, loadRequ
 
   let peeking = null; // provider id in the pill
   let peekQueue = [];
+  const knocking = new Set(); // ids whose pill says that a session waits
   let pillPct = 0;
   let peekTimer = null;
   let settingsTouched = false; // the next snapshot differs because the user changed something
@@ -1635,7 +1637,8 @@ export function createSidebar({ stage, edge, loadSettings, loadWelcome, loadRequ
   function fillPill() {
     const item = items.find((i) => i.id === peeking);
     if (!item) return;
-    const text = peekText(item, snapshot?.currency ?? settings.currency, nowMs(), snapshot?.period);
+    const waits = knocking.has(item.id) ? item.sessions?.find((x) => x.state === 'waiting') : null;
+    const text = waits ? { title: item.name, line: waits.project ? `Needs you · ${waits.project}` : activityText(waits) } : peekText(item, snapshot?.currency ?? settings.currency, nowMs(), snapshot?.period);
     setText(peekTitle, text.title);
     setText(peekLine, text.line);
     pillPct = item.pct ?? 0;
@@ -1656,16 +1659,17 @@ export function createSidebar({ stage, edge, loadSettings, loadWelcome, loadRequ
     s.pillRing.jump(0);
     setText(live, `${title}. ${line}`);
     peekTimer = cancel(peekTimer);
-    if (!stay) peekTimer = later(() => endPeek(true), PEEK_MS);
+    if (!stay) peekTimer = later(() => endPeek(true), knocking.has(id) ? KNOCK_MS : PEEK_MS);
     retarget();
   }
 
   /** The pill is over. `sink`: back into the dot, then the next one in the queue. Otherwise something else took over. */
   function endPeek(sink) {
     peekTimer = cancel(peekTimer);
+    knocking.delete(peeking);
     peeking = null;
     setText(live, '');
-    if (!sink) { peekQueue = []; return; }
+    if (!sink) { peekQueue = []; knocking.clear(); return; }
     if (mode !== 'peek') return;
     mode = 'dot';
     phase = 'contract';
@@ -1679,7 +1683,11 @@ export function createSidebar({ stage, edge, loadSettings, loadWelcome, loadRequ
     }
   }
 
-  /** Only news counts: something crossed a line since the last snapshot, and not because a setting changed. */
+  /** A session of this tool has just begun to wait; one that has waited since before the start is old news. A request that is answered here opens its own panel instead. */
+  const waitsNow = (item, old) => settings.codeStates !== false && !requests.length
+    && Boolean(item.sessions?.some((x) => x.state === 'waiting' && nowMs() - x.since < 120_000 && !old.sessions?.some((o) => o.id === x.id && o.state === 'waiting')));
+
+  /** Only news counts: something crossed a line or began to wait since the last snapshot, and not because a setting changed. */
   function lookForNews(before, after) {
     if (!ready || !before || !after || settingsTouched || !closed() || settings.notifications === false || newcomer()) return;
     if (['mode', 'period', 'currency'].some((k) => before[k] !== after[k])) return;
@@ -1690,7 +1698,9 @@ export function createSidebar({ stage, edge, loadSettings, loadWelcome, loadRequ
       if (!old) continue;
       const crossed = (rank[item.status] ?? 0) > (rank[old.status] ?? 0);
       const broke = item.status === 'error' && old.status !== 'error';
-      if ((crossed || broke) && peeking !== item.id && !peekQueue.includes(item.id)) peekQueue.push(item.id);
+      const waits = waitsNow(item, old);
+      if (waits) knocking.add(item.id);
+      if ((crossed || broke || waits) && peeking !== item.id && !peekQueue.includes(item.id)) peekQueue.push(item.id);
     }
     if (mode === 'dot' && peekTimer === null && peekQueue.length) showPeek(peekQueue.shift());
   }
