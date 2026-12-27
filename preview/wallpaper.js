@@ -1,6 +1,5 @@
-// The wallpaper behind the first screen: blue folds of silk that drift so slowly that one notices it only after a while.
-// Every frame is calculated on the graphics chip, small and soft, and stretched. A still picture of it (wall.jpg, made by
-// scripts/walls.mjs) lies underneath: for the first moment, for browsers without WebGL and for those who asked for less motion.
+// The wallpaper of the preview page: blue folds of silk, calculated on the graphics chip. scripts/walls.mjs takes the still
+// pictures of it that the page shows (wall.jpg and wall-light.jpg).
 
 const FRAGMENT = `
 precision highp float;

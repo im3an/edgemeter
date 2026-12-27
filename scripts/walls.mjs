@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// Takes the still pictures of the wallpaper (site/wallpaper.js): preview/wall.jpg and preview/wall-light.jpg.
+// Takes the still pictures of the wallpaper (preview/wallpaper.js): preview/wall.jpg and preview/wall-light.jpg.
 // Needs Playwright with Chromium.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { START } from '../site/wallpaper.js';
+import { START } from '../preview/wallpaper.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = process.argv[2] ?? path.join(root, 'preview');
 const times = process.argv.slice(3).map(Number);
-const code = Buffer.from(readFileSync(path.join(root, 'site/wallpaper.js'))).toString('base64');
+const code = Buffer.from(readFileSync(path.join(root, 'preview/wallpaper.js'))).toString('base64');
 const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const [name, light] of [['wall', 0], ['wall-light', 1]]) {

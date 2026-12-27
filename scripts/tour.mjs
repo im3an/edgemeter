@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Films the live tour of the website for the README (docs/images/tour.webp) and takes the picture that is shown when somebody
+// Films a scroll through the website for the README (docs/images/tour.webp) and takes the picture that is shown when somebody
 // shares a link to it (docs/images/social.jpg).
 //   npm run site && node scripts/tour.mjs
 // Needs Playwright with Chromium, and ffmpeg. Everything in it is sample data.
@@ -25,7 +25,7 @@ await new Promise((r) => { server.once('listening', r); });
 const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
 const open = async (options, css) => {
-  const page = await browser.newPage({ colorScheme: 'dark', ...options });
+  const page = await browser.newPage(options);
   await page.route('https://api.github.com/**', (r) => r.abort());
   await page.goto(url);
   await page.addStyleTag({ content: css });
@@ -34,18 +34,16 @@ const open = async (options, css) => {
 
 async function social() {
   const page = await open({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' },
-    '.menubar,.try,.tap,.get,.fine,main>:not(.hero),footer{display:none!important}.hero{height:630px!important;min-height:0!important}.pitch{padding-bottom:0!important}');
+    ':root{--bar:0px!important}.menubar,.tap,.beat .get,.beat .fine,.beat .live{display:none!important}');
   await page.waitForTimeout(2500);
   await page.screenshot({ path: path.join(root, 'docs/images/social.jpg'), type: 'jpeg', quality: 90 });
 }
 
 async function film() {
   const size = { width: 860, height: 640 };
-  // On the still wallpaper: drifting folds would make the film ten times as big. Only the app and the line that explains the step.
+  // Only the app and the headline of each part.
   const page = await open({ viewport: size, deviceScaleFactor: 1 },
-    `.wall,.menubar,.pitch,.steps,.tap,main>:not(.hero),footer{display:none!important}.hero{display:block!important;height:${size.height}px!important;min-height:0!important}
-     .try{position:absolute!important;left:44px!important;bottom:auto!important;top:240px;width:320px!important;padding:0!important}.try p{font-size:27px!important;line-height:1.3;font-weight:600;letter-spacing:-.015em}
-     .screen{position:absolute!important;inset:0 0 0 auto!important;width:480px!important;height:auto!important}`);
+    ':root{--bar:0px!important}html{scroll-behavior:auto!important}.menubar,.tap,.beat>:not(h1,h2){display:none!important}.beat{width:440px!important}.beat :is(h1,h2){font-size:46px!important}');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'edgemeter-tour-'));
   const frames = [];
   const cdp = await page.context().newCDPSession(page);
@@ -56,7 +54,24 @@ async function film() {
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
   });
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1 });
-  await page.waitForTimeout(5 * 6500 + 400);
+  for (const name of ['start', 'rings', 'permission', 'projects', 'insights', 'colours']) {
+    // Its middle to the middle of the window, as somebody would scroll there.
+    await page.evaluate(async (part) => {
+      const { top, height } = document.querySelector(`[data-beat=${part}]`).getBoundingClientRect();
+      const from = scrollY;
+      const way = Math.max(0, from + top + height / 2 - innerHeight / 2) - from;
+      const begin = performance.now();
+      await new Promise((done) => {
+        const step = (now) => {
+          const t = Math.min(1, Math.max(0, now - begin) / 900);
+          scrollTo(0, from + way * (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2));
+          if (t < 1) requestAnimationFrame(step); else done();
+        };
+        requestAnimationFrame(step);
+      });
+    }, name);
+    await page.waitForTimeout(2600);
+  }
   await cdp.send('Page.stopScreencast');
   const list = frames.map((f, i) => `file '${f.file}'\nduration ${((frames[i + 1]?.at ?? f.at + 0.1) - f.at).toFixed(3)}`).join('\n');
   fs.writeFileSync(path.join(dir, 'list.txt'), list);
