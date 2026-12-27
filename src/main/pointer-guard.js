@@ -10,8 +10,8 @@
 
 import { contains } from './geometry.js';
 
-export const FAR_MS = 200; // cursor elsewhere: one cheap position read
-export const STILL_MS = 500; // … and it has not moved for a while (nobody is using the mouse)
+export const FAR_MS = 100; // cursor elsewhere: one cheap position read
+export const STILL_MS = 200; // … and it has not moved for a while. Whoever then goes straight to the edge must not feel it
 export const NEAR_MS = 33; // cursor over the window and moving
 export const BUSY_MS = 120; // the renderer holds the clicks
 const PING_MS = 1000;
@@ -88,7 +88,7 @@ export function createPointerGuard({
 
     if (isIn && moved) return NEAR_MS;
     if (wanted) return BUSY_MS;
-    if (isIn) return NEAR_MS * 3;
+    if (isIn) return NEAR_MS * 2;
     return now() - lastMoved > 3000 ? STILL_MS : FAR_MS;
   }
 

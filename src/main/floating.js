@@ -17,8 +17,8 @@ import { FLOAT_WINDOW, bodyRect, createFloats, reorder } from '../renderer/motio
 export const FLOAT_URL = `${ORIGIN}/renderer/float.html`;
 
 const STEP_MS = 8;
-const FAR_MS = 200;
-const STILL_MS = 500;
+const FAR_MS = 100;
+const STILL_MS = 200;
 const NEAR_MS = 40;
 const NEAR = 160; // px around a ring in which the cursor is watched closely
 const COOL_MS = 60_000; // an unused spare window goes after this

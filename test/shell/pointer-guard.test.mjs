@@ -60,12 +60,12 @@ test('a stuck wish does not eat clicks once the cursor has left, and works again
   assert.equal(h.moves.length, 2);
 });
 
-test('an unused mouse is looked at only twice a second', () => {
+test('an unused mouse is looked at only five times a second', () => {
   const h = setup();
   h.run(10_000);
   const before = h.id;
   h.run(10_000);
-  assert.equal(h.id - before, 20);
+  assert.equal(h.id - before, 50);
 });
 
 test('a hung page loses the clicks and gets them back when it answers', () => {

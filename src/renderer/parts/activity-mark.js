@@ -163,8 +163,8 @@ export function createActivityMark(svg, { size = 44, radius = 20, width = 4, onS
 
   const spin = () => run(part.comet, [{ transform: `rotate(${turned}deg)` }, { transform: `rotate(${turned + 360}deg)` }], {
     duration: TURN, iterations: Infinity,
-    // Small and always in view: twenty steps a second look the same and cost a third.
-    easing: small ? `steps(${Math.round(TURN / 50)}, end)` : 'linear',
+    // The page paints every step itself. Thirty a second, or twenty for a small one, look the same as 120 and cost a fraction.
+    easing: `steps(${Math.round(TURN / (small ? 50 : 33))}, end)`,
   });
 
   function angle() {
