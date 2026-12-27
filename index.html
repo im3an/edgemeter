@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EdgeMeter for Mac: your AI budget on the edge of the screen</title>
+<meta name="description" content="A free, open-source Mac app that shows how much of your Claude Code, Codex and Gemini CLI budget is used, tells you when a session needs you, and stays out of the way.">
+<meta name="theme-color" content="#f7f7f9">
+<script>
+// Before anything is drawn, so that nobody sees the wrong colours first. theme.js does the rest.
+(() => {
+  let mine = null;
+  try { mine = localStorage.getItem('edgemeter-theme'); } catch { /* storage is switched off */ }
+  document.documentElement.dataset.theme = mine ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="EdgeMeter for Mac">
+<meta property="og:description" content="Your AI budget on the edge of your screen. Free and open source, now in beta.">
+<meta property="og:url" content="https://im3an.github.io/edgemeter/">
+<meta property="og:image" content="https://im3an.github.io/edgemeter/images/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://im3an.github.io/edgemeter/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="menubar">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="22" height="22">EdgeMeter</a>
+  <nav aria-label="Page"><a href="#features">Features</a><a href="#install">Install</a><a href="#privacy">Privacy</a><a href="https://github.com/im3an/edgemeter">GitHub</a><button class="night" id="night" type="button" aria-label="Dark mode" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></svg></button><a class="go" href="#download">Download</a></nav>
+</header>
+
+<main>
+<!-- One picture and one app, both fixed. The text scrolls past them, and main.js brings the app into the state of each data-beat. -->
+<div class="wall"></div>
+<div class="screen" id="screen"><div id="stage" class="edge-stage" data-edge="right"></div><button class="tap on" id="tap" type="button">This is live. Click it.</button></div>
+
+<div class="story t">
+  <section class="beat hero" id="top" data-beat="start">
+    <h1>Your AI budget, on the edge of your screen</h1>
+    <p class="fine" id="says" aria-live="polite"></p>
+    <p>EdgeMeter is a Mac app that shows how much of your Claude Code, Codex and Gemini CLI budget is used, and tells you when a session is waiting for you. The rest of the time it is a small black bump.</p>
+    <div class="get">
+      <a class="button" href="https://github.com/im3an/edgemeter/releases/download/v1.9.0-beta.2/EdgeMeter-1.9.0-beta.2-arm64.zip">Download for Apple silicon<small>M1 and later, 120 MB</small></a>
+      <a class="button quiet" href="https://github.com/im3an/edgemeter/releases/download/v1.9.0-beta.2/EdgeMeter-1.9.0-beta.2-x64.zip">Download for Intel<small>126 MB</small></a>
+    </div>
+    <p class="live" data-downloads hidden><i></i><span><b data-total></b> <span data-word>downloads</span> so far</span></p>
+    <p class="fine">Free and open source. Beta 1.9.0-beta.2, for macOS 13 or later. <a href="#install">macOS blocks the first start, here is how to allow it.</a></p>
+  </section>
+  <section class="beat" id="features" data-beat="rings">
+    <h2>One ring for each tool</h2>
+    <p>Point at a ring to see what is spent, what is left and when your plan’s limit resets. If you are going to run out before that, the card says when.</p>
+    <p>EdgeMeter reads the logs your command-line tools already write. You need no account.</p>
+  </section>
+  <section class="beat" data-beat="permission">
+    <h2>Allow or deny without leaving your window</h2>
+    <p>When Claude Code or Codex asks for permission, the whole request opens at the edge: the command, or the change line by line.</p>
+    <p>EdgeMeter never decides for you, and the request still works in the terminal. This is off until you switch it on.</p>
+    <p class="fine" id="answer" aria-live="polite"></p>
+  </section>
+  <section class="beat" data-beat="projects">
+    <h2>Every project has a light</h2>
+    <p>It flows while a session works, breathes in amber when one needs you, and turns evenly green when the work is done.</p>
+    <ul class="orbs" id="orbs"><li data-state="working">Working</li><li data-state="waiting">Needs you</li><li data-state="done">Finished</li></ul>
+  </section>
+  <section class="beat" data-beat="project">
+    <h2>Pick up where you left off</h2>
+    <p>Open a project to see its latest sessions with Claude Code, Codex and Gemini CLI. One click continues a session in your terminal.</p>
+    <p>Each project can have a monthly budget of its own. EdgeMeter tells you before it is used up.</p>
+  </section>
+  <section class="beat" data-beat="insights">
+    <h2>See where the tokens went</h2>
+    <p>Heatmaps, models and a recap for the week, the month or the year. With a flat plan you see what the same usage would have cost at API prices.</p>
+  </section>
+  <section class="beat" data-beat="colours">
+    <h2>Make it your colour</h2>
+    <p>Seven colour themes, or a colour of your own.</p>
+  </section>
+  <section class="beat low" data-beat="notch">
+    <h2>It fits in the notch, too</h2>
+    <p>Left edge, right edge or notch. You can also pull a ring out and let it float above your other apps.</p>
+  </section>
+</div>
+
+<div class="sheet t" data-beat="sheet">
+<section class="install" id="install">
+  <h2>Install it in three steps</h2>
+  <p>EdgeMeter has no paid Apple certificate, so macOS blocks it the first time. You allow it once.</p>
+  <ol>
+    <li>
+      <div class="pic"><img class="warning light" src="install/warning.webp" width="744" height="792" loading="lazy" alt="“install.command” Not Opened: Apple could not verify it. The buttons are Move to Trash and Done."><img class="warning dark" src="install/warning-dark.webp" width="744" height="792" loading="lazy" alt="“install.command” Not Opened: Apple could not verify it. The buttons are Move to Trash and Done."></div>
+      <h3>Unpack and open</h3><p>Unpack the zip and double-click <b>install.command</b>. macOS says that it was not opened. Click <b>Done</b>, not “Move to Trash”.</p>
+    </li>
+    <li>
+      <div class="pic"><img class="settings light" src="install/settings.webp" width="976" height="372" loading="lazy" alt="System Settings, Security: “install.command” was blocked to protect your Mac, with the button Open Anyway."><img class="settings dark" src="install/settings-dark.webp" width="976" height="372" loading="lazy" alt="System Settings, Security: “install.command” was blocked to protect your Mac, with the button Open Anyway."></div>
+      <h3>Allow it</h3><p>Open <b>System Settings &gt; Privacy &amp; Security</b>, scroll down to <b>Security</b> and click <b>Open Anyway</b> next to install.command. macOS asks once more: click <b>Open Anyway</b> again and enter your password. The button is there for about an hour after the first try.</p>
+    </li>
+    <li>
+      <div class="pic"><img class="welcome" src="install/welcome.webp" width="680" height="928" loading="lazy" alt="Welcome to EdgeMeter: flat plan or pay per use for Claude Code and Codex."></div>
+      <h3>Say how you pay</h3><p>EdgeMeter opens and lists the tools it found. Choose flat plan or pay per use for each of them.</p>
+    </li>
+  </ol>
+  <p class="fine">Prefer the terminal? Unpack the zip, then run <code>bash ~/Downloads/EdgeMeter/install.command</code>. The script copies the app to Applications, removes the download mark from that copy and starts it. <a href="https://github.com/im3an/edgemeter/blob/main/install.command">Read it first</a>, if you like.</p>
+</section>
+
+<section class="privacy" id="privacy">
+  <h2>Your prompts stay on your Mac</h2>
+  <p>No account and no tracking.</p>
+  <dl>
+    <div><dt>Your conversations</dt><dd>Neither stored nor sent anywhere.</dd></div>
+    <div><dt>Used from your logs</dt><dd>Model names, times, token counts, limits and session details.</dd></div>
+    <div><dt>Connections</dt><dd>A public price list, exchange rates and a daily look for a new version. Other providers only if you add them.</dd></div>
+    <div><dt>This page</dt><dd>No cookies. If you switch between light and dark, your browser remembers it. The number of downloads comes from GitHub, which counts files and not people.</dd></div>
+    <div><dt>Source code</dt><dd>Everything is on <a href="https://github.com/im3an/edgemeter">GitHub</a> under the MIT licence, with <a href="https://github.com/im3an/edgemeter/blob/main/docs/privacy.md">a list of every host it contacts</a>.</dd></div>
+  </dl>
+</section>
+
+
+
+</div>
+
+<div class="story t">
+<section class="beat" id="download" data-beat="end">
+  <h2>This is a beta</h2>
+  <p>Automated tests check every version, but it has not run on many different Macs yet. If something looks wrong, <a href="https://github.com/im3an/edgemeter/issues/new/choose">tell us on GitHub</a>.</p>
+  <div class="get">
+    <a class="button" href="https://github.com/im3an/edgemeter/releases/download/v1.9.0-beta.2/EdgeMeter-1.9.0-beta.2-arm64.zip">Download for Apple silicon<small>M1 and later, 120 MB</small></a>
+    <a class="button quiet" href="https://github.com/im3an/edgemeter/releases/download/v1.9.0-beta.2/EdgeMeter-1.9.0-beta.2-x64.zip">Download for Intel<small>126 MB</small></a>
+  </div>
+</section>
+</div>
+</main>
+
+<footer class="t">
+  <p>EdgeMeter 1.9.0-beta.2 · MIT licence · <a href="https://github.com/im3an/edgemeter/releases">All releases</a> · <a href="https://github.com/im3an/edgemeter/blob/main/docs/guide.md">Guide</a> · <a href="https://github.com/im3an/edgemeter">Source code</a></p>
+  <p>All amounts on this page are samples. Not affiliated with Anthropic, OpenAI, Google or Apple. Names and logos belong to their owners.</p>
+</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>
